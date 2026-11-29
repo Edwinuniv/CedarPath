@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ fun TripFormScreen(
     var routeName by rememberSaveable { mutableStateOf("") }
     var date by rememberSaveable { mutableStateOf("") }
     var difficulty by rememberSaveable { mutableStateOf("Easy") }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
@@ -41,12 +43,22 @@ fun TripFormScreen(
             label = { Text("Route name") },
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(
-            value = date,
-            onValueChange = { date = it },
-            label = { Text("Date (YYYY-MM-DD)") },
+        // The date is chosen from a calendar instead of being typed.
+        OutlinedButton(
+            onClick = { showDatePicker = true },
             modifier = Modifier.fillMaxWidth()
-        )
+        ) {
+            Text(if (date.isBlank()) "Choose date" else "Date: $date")
+        }
+        if (showDatePicker) {
+            TripDatePickerDialog(
+                onDateChosen = { chosen ->
+                    date = chosen
+                    showDatePicker = false
+                },
+                onDismiss = { showDatePicker = false }
+            )
+        }
         Text("Difficulty: $difficulty")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { difficulty = "Easy" }) { Text("Easy") }
