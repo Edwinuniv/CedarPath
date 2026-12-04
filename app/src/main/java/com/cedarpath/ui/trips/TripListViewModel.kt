@@ -35,6 +35,13 @@ class TripListViewModel(private val repository: TripRepository) : ViewModel() {
         }
     }
 
+    // Called when the user confirms Delete on the trip detail. The lists update by themselves.
+    fun deleteTrip(trip: Trip) {
+        viewModelScope.launch {
+            repository.deleteTrip(trip)
+        }
+    }
+
     // Called by the trip form when the user taps Save. The trail comes from the map.
     fun addTrip(routeName: String, date: String, difficulty: String, trail: TrailPath) {
         viewModelScope.launch {
