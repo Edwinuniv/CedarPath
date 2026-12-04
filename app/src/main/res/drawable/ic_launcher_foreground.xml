@@ -1,15 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The CedarPath icon: a cedar of Lebanon with its flat layers of branches,
+     on a winding trail. Drawn in the 66x66 middle zone that every launcher shows. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="0.6"
-        android:scaleY="0.6"
-        android:translateX="21.6"
-        android:translateY="21.6">
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M54,12 L84,60 L66,60 L90,96 L18,96 L42,60 L24,60 Z" />
-    </group>
+    <!-- the trail, in sand color -->
+    <path
+        android:fillColor="#F2DDC4"
+        android:pathData="M40,84 C46,78 62,80 66,74 L72,74 C66,82 52,80 48,84 Z" />
+    <!-- the trunk -->
+    <path
+        android:fillColor="#F2DDC4"
+        android:pathData="M51,62 L57,62 L57,76 L51,76 Z" />
+    <!-- the four layers of branches, from the top -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,24 L64,34 L44,34 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,31 L71,44 L37,44 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,40 L77,54 L31,54 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,50 L82,64 L26,64 Z" />
 </vector>
