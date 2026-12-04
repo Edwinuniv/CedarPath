@@ -43,6 +43,7 @@ fun TripFormScreen(
     chosenPoints: List<TrailPoint>,
     onMapTap: (TrailPoint) -> Unit,
     onChooseTrail: (SuggestedTrail) -> Unit,
+    onClearTrail: () -> Unit,
     onRetry: () -> Unit,
     onSave: (routeName: String, date: String, difficulty: String, trail: TrailPath) -> Unit,
     modifier: Modifier = Modifier,
@@ -56,7 +57,10 @@ fun TripFormScreen(
     var difficulty by rememberSaveable { mutableStateOf(initialDifficulty) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     // Position of the chosen suggested trail in the list, -1 when none is chosen.
-    var selectedIndex by rememberSaveable { mutableStateOf(-1) }
+    // When editing a trip, its route name tells if it was a suggested trail.
+    var selectedIndex by rememberSaveable {
+        mutableStateOf(suggestedTrails.indexOfFirst { it.name == initialRouteName })
+    }
     val selectedTrail = suggestedTrails.getOrNull(selectedIndex)
 
     // Choosing a suggested trail fills the route name and the difficulty, and loads its path.
@@ -77,13 +81,27 @@ fun TripFormScreen(
             // The path is drawn only when it is loaded.
             path = if (trailState is TrailPathUiState.Content) trailState.path.points else emptyList(),
             onTrailClick = chooseTrail,
+            // A suggested trail has a fixed path: taps on the map are ignored while one is chosen.
             onMapTap = { point ->
-                selectedIndex = -1 // the user draws their own trail
-                onMapTap(point)
+                if (selectedTrail == null) onMapTap(point)
             },
             modifier = Modifier.fillMaxWidth().height(250.dp)
         )
         TrailPathStatus(state = trailState, chosenCount = chosenPoints.size, onRetry = onRetry)
+        // With a suggested trail, the user can only go back to drawing their own trail.
+        if (selectedTrail != null) {
+            Text(
+                "The path and difficulty of a suggested trail are fixed.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            OutlinedButton(onClick = {
+                selectedIndex = -1
+                routeName = ""
+                onClearTrail()
+            }) {
+                Text("Draw my own trail")
+            }
+        }
         Text("Suggested trails", style = MaterialTheme.typography.titleSmall)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(suggestedTrails) { trail ->
@@ -117,11 +135,13 @@ fun TripFormScreen(
                 onDismiss = { showDatePicker = false }
             )
         }
-        Text("Difficulty: $difficulty")
+        // The difficulty of a suggested trail is set by the trail; the user chooses it only for their own trail.
+        val canChooseDifficulty = selectedTrail == null
+        Text(if (canChooseDifficulty) "Difficulty: $difficulty" else "Difficulty: $difficulty (set by the trail)")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { difficulty = "Easy" }) { Text("Easy") }
-            Button(onClick = { difficulty = "Medium" }) { Text("Medium") }
-            Button(onClick = { difficulty = "Hard" }) { Text("Hard") }
+            Button(onClick = { difficulty = "Easy" }, enabled = canChooseDifficulty) { Text("Easy") }
+            Button(onClick = { difficulty = "Medium" }, enabled = canChooseDifficulty) { Text("Medium") }
+            Button(onClick = { difficulty = "Hard" }, enabled = canChooseDifficulty) { Text("Hard") }
         }
         // A trip can be saved only when its trail is loaded on the map.
         val trail = (trailState as? TrailPathUiState.Content)?.path
