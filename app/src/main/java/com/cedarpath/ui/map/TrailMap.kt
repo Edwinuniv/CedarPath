@@ -3,6 +3,7 @@ package com.cedarpath.ui.map
 import android.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.viewinterop.AndroidView
 import com.cedarpath.data.SuggestedTrail
 import com.cedarpath.data.TrailPoint
@@ -111,6 +112,8 @@ fun TrailMap(
 
             mapView.invalidate() // draw the map again with the changes
         },
-        modifier = modifier
+        // The MapView draws its tiles outside its own size when zoomed in;
+        // clipToBounds cuts the drawing at the edges of the map box.
+        modifier = modifier.clipToBounds()
     )
 }
