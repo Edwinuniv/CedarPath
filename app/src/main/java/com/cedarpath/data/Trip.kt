@@ -15,5 +15,8 @@ data class Trip(
     // without internet, which is often missing in the mountains.
     val distanceKm: Double = 0.0,
     val walkingMinutes: Int = 0,
-    val path: String = "" // every point as "lat,lon;lat,lon;..." (see TrailRepository.kt)
+    val path: String = "", // every point as "lat,lon;lat,lon;..." (see TrailRepository.kt)
+    // The trail journal, written after the hike (see the Completed screen).
+    val journalNotes: String = "",
+    val rating: Int = 0 // 1 to 5 stars, 0 = not rated yet
 )

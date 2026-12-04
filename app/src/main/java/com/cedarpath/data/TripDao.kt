@@ -27,6 +27,10 @@ interface TripDao {
     @Query("UPDATE trips SET isCompleted = :isCompleted WHERE id = :id")
     suspend fun setCompleted(id: Int, isCompleted: Boolean)
 
+    // Saves the journal of a completed trip: what the hiker wrote and their stars.
+    @Query("UPDATE trips SET journalNotes = :notes, rating = :rating WHERE id = :id")
+    suspend fun saveJournal(id: Int, notes: String, rating: Int)
+
     // Saves the changes of an edited trip. Room finds the row by the trip's id.
     @Update
     suspend fun update(trip: Trip)

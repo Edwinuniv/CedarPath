@@ -15,6 +15,8 @@ class TripRepository(private val dao: TripDao) {
 
     suspend fun updateTrip(trip: Trip) = dao.update(trip)
 
+    suspend fun saveJournal(id: Int, notes: String, rating: Int) = dao.saveJournal(id, notes, rating)
+
     // The checklist items first, then the trip itself.
     suspend fun deleteTrip(trip: Trip) {
         dao.deleteChecklistOfTrip(trip.id)
