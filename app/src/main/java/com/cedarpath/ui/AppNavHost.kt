@@ -15,6 +15,7 @@ import com.cedarpath.data.TrailRepository
 import com.cedarpath.data.TripRepository
 import com.cedarpath.ui.detail.TripDetailScreen
 import com.cedarpath.ui.detail.TripDetailViewModel
+import com.cedarpath.ui.trips.CompletedTripsScreen
 import com.cedarpath.ui.trips.TripFormScreen
 import com.cedarpath.ui.trips.TripFormViewModel
 import com.cedarpath.ui.trips.TripListScreen
@@ -42,6 +43,13 @@ fun AppNavHost(
                 onAddTrip = { navController.navigate("trip-form") },
                 onOpenTrip = { tripId -> navController.navigate("trip/$tripId") },
                 onCompleteTrip = { trip -> viewModel.completeTrip(trip) }
+            )
+        }
+        composable("completed") {
+            val trips by viewModel.completedTrips.collectAsStateWithLifecycle()
+            CompletedTripsScreen(
+                trips = trips,
+                onOpenTrip = { tripId -> navController.navigate("trip/$tripId") }
             )
         }
         composable("trip-form") {
