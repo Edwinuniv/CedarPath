@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -52,18 +53,27 @@ fun TripListScreen(
     }
 }
 
-// One trip in the list: its name, date and difficulty, an Open button,
+// One trip in the list, on its own card: its name, date and difficulty, an Open button,
 // and a Done button when onComplete is given (completed trips do not need it).
+// The whole card can be tapped to open the trip.
 @Composable
 fun TripRow(trip: Trip, onOpen: () -> Unit, onComplete: (() -> Unit)? = null) {
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+        TripRowContent(trip = trip, onOpen = onOpen, onComplete = onComplete)
+    }
+}
+
+// What is inside the card.
+@Composable
+private fun TripRowContent(trip: Trip, onOpen: () -> Unit, onComplete: (() -> Unit)?) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // weight(1f): the text takes the free space, so long names do not push the buttons out.
         Column(modifier = Modifier.weight(1f)) {
-            Text(trip.routeName)
+            Text(trip.routeName, style = MaterialTheme.typography.titleMedium)
             Text("${trip.date} - ${trip.difficulty}")
             // A completed trip also shows its journal stars, for example "★★★★☆".
             if (trip.isCompleted) {
