@@ -40,7 +40,8 @@ fun AppNavHost(
             TripListScreen(
                 trips = trips,
                 onAddTrip = { navController.navigate("trip-form") },
-                onOpenTrip = { tripId -> navController.navigate("trip/$tripId") }
+                onOpenTrip = { tripId -> navController.navigate("trip/$tripId") },
+                onCompleteTrip = { trip -> viewModel.completeTrip(trip) }
             )
         }
         composable("trip-form") {
