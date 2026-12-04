@@ -45,7 +45,8 @@ fun CompletedTripsScreenPreview() {
     CedarPathTheme {
         CompletedTripsScreen(
             trips = listOf(
-                Trip(id = 3, routeName = "Cedars of God to Bsharri", date = "2026-10-12", difficulty = "Hard", isCompleted = true)
+                Trip(id = 3, routeName = "Cedars of God to Bsharri", date = "2026-10-12", difficulty = "Hard", isCompleted = true, rating = 4),
+                Trip(id = 4, routeName = "Ehden to Horsh Ehden Reserve", date = "2026-10-05", difficulty = "Easy", isCompleted = true)
             ),
             onOpenTrip = { }
         )

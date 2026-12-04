@@ -65,6 +65,14 @@ fun TripRow(trip: Trip, onOpen: () -> Unit, onComplete: (() -> Unit)? = null) {
         Column(modifier = Modifier.weight(1f)) {
             Text(trip.routeName)
             Text("${trip.date} - ${trip.difficulty}")
+            // A completed trip also shows its journal stars, for example "★★★★☆".
+            if (trip.isCompleted) {
+                Text(
+                    if (trip.rating == 0) "Not rated yet"
+                    else "★".repeat(trip.rating) + "☆".repeat(5 - trip.rating),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
         if (onComplete != null) {
             OutlinedButton(onClick = onComplete) {
