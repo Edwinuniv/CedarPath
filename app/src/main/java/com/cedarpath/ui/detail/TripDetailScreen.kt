@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cedarpath.data.ChecklistItem
 import com.cedarpath.data.Trip
+import com.cedarpath.ui.map.TripTrailCard
 import com.cedarpath.ui.theme.CedarPathTheme
 
 // Shows one trip and its checklist. It only displays data and reports taps.
@@ -48,6 +49,7 @@ fun TripDetailScreen(
         }
         Text(trip.routeName, style = MaterialTheme.typography.headlineSmall)
         Text("${trip.date} - ${trip.difficulty}")
+        TripTrailCard(trip = trip)
 
         Text("Checklist", style = MaterialTheme.typography.titleMedium)
         Row(
