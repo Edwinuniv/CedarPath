@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 // The database operations we need for trips.
@@ -25,6 +26,10 @@ interface TripDao {
     // Marks one trip as completed (true) or not completed (false).
     @Query("UPDATE trips SET isCompleted = :isCompleted WHERE id = :id")
     suspend fun setCompleted(id: Int, isCompleted: Boolean)
+
+    // Saves the changes of an edited trip. Room finds the row by the trip's id.
+    @Update
+    suspend fun update(trip: Trip)
 
     // Deletes one trip. Room finds the row by the trip's id.
     @Delete

@@ -14,6 +14,7 @@ import com.cedarpath.data.ChecklistRepository
 import com.cedarpath.data.TrailRepository
 import com.cedarpath.data.TripRepository
 import com.cedarpath.data.WeatherRepository
+import com.cedarpath.data.savedTrail
 import com.cedarpath.ui.detail.TripDetailScreen
 import com.cedarpath.ui.detail.TripDetailViewModel
 import com.cedarpath.ui.trips.CompletedTripsScreen
@@ -22,6 +23,7 @@ import com.cedarpath.ui.trips.TripFormViewModel
 import com.cedarpath.ui.trips.TripListScreen
 import com.cedarpath.ui.trips.TripListViewModel
 import com.cedarpath.ui.weather.TripWeatherViewModel
+import com.cedarpath.ui.weather.WeatherUiState
 
 // Maps each route to its screen. The list ("trips") opens first.
 @Composable
@@ -82,26 +84,68 @@ fun AppNavHost(
             val detailViewModel = remember(tripId) {
                 TripDetailViewModel(tripId, tripRepository, checklistRepository)
             }
-            // The weather of this trip has its own ViewModel, so the checklist code does not change.
-            val weatherViewModel = remember(tripId) {
-                TripWeatherViewModel(tripId, tripRepository, weatherRepository)
-            }
             val trip by detailViewModel.trip.collectAsStateWithLifecycle()
             val items by detailViewModel.items.collectAsStateWithLifecycle()
-            val weatherState by weatherViewModel.uiState.collectAsStateWithLifecycle()
+            // The weather has its own ViewModel, made once the trip is loaded from Room.
+            // remember(date, path): after an edit that changes the date or the trail,
+            // a new weather ViewModel is made, so the weather is loaded again.
+            val currentTrip = trip
+            val weatherViewModel = if (currentTrip != null) {
+                remember(currentTrip.date, currentTrip.path) {
+                    TripWeatherViewModel(currentTrip, weatherRepository)
+                }
+            } else {
+                null
+            }
+            val weatherState = weatherViewModel?.uiState?.collectAsStateWithLifecycle()?.value
+                ?: WeatherUiState.Loading
             TripDetailScreen(
                 trip = trip,
                 items = items,
                 weatherState = weatherState,
                 onToggleItem = { item -> detailViewModel.toggle(item) },
                 onAddItem = { label -> detailViewModel.addItem(label) },
-                onRetryWeather = { weatherViewModel.loadWeather() },
+                onRetryWeather = { weatherViewModel?.loadWeather() },
+                onEditTrip = { navController.navigate("trip-edit/$tripId") },
                 onDeleteTrip = {
                     // trip is not null here: the Delete button is only shown with a trip.
                     trip?.let { viewModel.deleteTrip(it) }
                     navController.popBackStack() // back to the list the user came from
                 }
             )
+        }
+        // Edit one trip: the same form, filled with the trip's values.
+        composable(
+            route = "trip-edit/{tripId}",
+            arguments = listOf(navArgument("tripId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val tripId = backStackEntry.arguments?.getInt("tripId") ?: 0
+            val trip by remember(tripId) { tripRepository.tripById(tripId) }
+                .collectAsStateWithLifecycle(initialValue = null)
+            // The form is shown only once the trip is loaded, so it starts with the trip's values.
+            val tripToEdit = trip
+            if (tripToEdit != null) {
+                val formViewModel = remember(tripId) {
+                    TripFormViewModel(trailRepository, savedTrail = tripToEdit.savedTrail())
+                }
+                val trailState by formViewModel.uiState.collectAsStateWithLifecycle()
+                val chosenPoints by formViewModel.chosenPoints.collectAsStateWithLifecycle()
+                TripFormScreen(
+                    trailState = trailState,
+                    chosenPoints = chosenPoints,
+                    onMapTap = { point -> formViewModel.onMapTap(point) },
+                    onChooseTrail = { suggested -> formViewModel.chooseTrail(suggested) },
+                    onRetry = { formViewModel.loadPath() },
+                    onSave = { routeName, date, difficulty, trail ->
+                        viewModel.updateTrip(tripToEdit, routeName, date, difficulty, trail)
+                        navController.popBackStack() // back to the trip detail
+                    },
+                    title = "Edit trip",
+                    initialRouteName = tripToEdit.routeName,
+                    initialDate = tripToEdit.date,
+                    initialDifficulty = tripToEdit.difficulty
+                )
+            }
         }
     }
 }

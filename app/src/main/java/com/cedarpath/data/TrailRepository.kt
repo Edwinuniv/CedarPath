@@ -25,6 +25,12 @@ fun textToPath(text: String): List<TrailPoint> =
         TrailPoint(lat.toDouble(), lon.toDouble())
     }
 
+// The trail saved with a trip, as a TrailPath again. Null when the trip has no saved trail.
+fun Trip.savedTrail(): TrailPath? {
+    val points = textToPath(path)
+    return if (points.isEmpty()) null else TrailPath(points, distanceKm, walkingMinutes)
+}
+
 // Asks the routing server for the real walking path and turns the DTOs into a TrailPath.
 // The server names (routes, geometry, coordinates) stay here and do not reach the screens.
 class TrailRepository(private val api: RoutingApi) {
