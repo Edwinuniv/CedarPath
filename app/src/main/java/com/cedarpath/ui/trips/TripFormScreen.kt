@@ -34,6 +34,7 @@ import com.cedarpath.ui.map.trailSummary
 import com.cedarpath.ui.theme.CedarPathTheme
 
 // The form to create a trip, also used to edit one. It keeps the typed text and reports Save.
+// Its title ("New trip" or "Edit trip") is in the top bar (see AppTopBar.kt).
 // The trail on the map comes from TripFormViewModel: the form shows it and reports taps.
 // To edit a trip, the initial... values fill the form with the trip's current values.
 @Composable
@@ -45,7 +46,6 @@ fun TripFormScreen(
     onRetry: () -> Unit,
     onSave: (routeName: String, date: String, difficulty: String, trail: TrailPath) -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "New trip",
     initialRouteName: String = "",
     initialDate: String = "",
     initialDifficulty: String = "Easy"
@@ -71,7 +71,6 @@ fun TripFormScreen(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(title, style = MaterialTheme.typography.headlineSmall)
         TrailMap(
             trails = suggestedTrails,
             chosenPoints = chosenPoints,

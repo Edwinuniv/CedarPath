@@ -143,7 +143,6 @@ fun AppNavHost(
                         viewModel.updateTrip(tripToEdit, routeName, date, difficulty, trail)
                         navController.popBackStack() // back to the trip detail
                     },
-                    title = "Edit trip",
                     initialRouteName = tripToEdit.routeName,
                     initialDate = tripToEdit.date,
                     initialDifficulty = tripToEdit.difficulty
