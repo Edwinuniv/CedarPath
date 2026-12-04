@@ -22,6 +22,7 @@ import com.cedarpath.data.remote.RoutingNetwork
 import com.cedarpath.data.remote.WeatherNetwork
 import com.cedarpath.ui.AppBottomBar
 import com.cedarpath.ui.AppNavHost
+import com.cedarpath.ui.AppTopBar
 import com.cedarpath.ui.theme.CedarPathTheme
 import com.cedarpath.ui.trips.TripListViewModel
 
@@ -56,7 +57,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// The whole app: one NavController, the NavHost, and the bottom bar to switch between the lists.
+// The whole app: one NavController, the NavHost, the top bar with the screen title,
+// and the bottom bar to switch between the lists.
 @Composable
 fun CedarPathApp(
     viewModel: TripListViewModel,
@@ -72,6 +74,12 @@ fun CedarPathApp(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        topBar = {
+            AppTopBar(
+                currentRoute = currentRoute,
+                onBack = { navController.popBackStack() }
+            )
+        },
         bottomBar = {
             // The bar is only on the two lists, not on the form or the trip detail.
             if (currentRoute == "trips" || currentRoute == "completed") {
