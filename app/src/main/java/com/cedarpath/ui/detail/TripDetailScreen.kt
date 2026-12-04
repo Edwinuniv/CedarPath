@@ -26,6 +26,7 @@ import com.cedarpath.data.ChecklistItem
 import com.cedarpath.data.Trip
 import com.cedarpath.ui.map.TripTrailCard
 import com.cedarpath.ui.theme.CedarPathTheme
+import com.cedarpath.ui.trips.DeleteTripButton
 import com.cedarpath.ui.weather.TripWeatherCard
 import com.cedarpath.ui.weather.WeatherUiState
 
@@ -38,6 +39,7 @@ fun TripDetailScreen(
     onToggleItem: (ChecklistItem) -> Unit,
     onAddItem: (String) -> Unit,
     onRetryWeather: () -> Unit,
+    onDeleteTrip: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // The text typed in the "new item" field. It survives rotation.
@@ -53,6 +55,7 @@ fun TripDetailScreen(
         }
         Text(trip.routeName, style = MaterialTheme.typography.headlineSmall)
         Text("${trip.date} - ${trip.difficulty}")
+        DeleteTripButton(tripName = trip.routeName, onConfirm = onDeleteTrip)
         TripTrailCard(trip = trip)
         TripWeatherCard(state = weatherState, onRetry = onRetryWeather)
 
@@ -111,7 +114,8 @@ fun TripDetailScreenPreview() {
             weatherState = WeatherUiState.TooFarAhead("2026-11-01"),
             onToggleItem = { },
             onAddItem = { },
-            onRetryWeather = { }
+            onRetryWeather = { },
+            onDeleteTrip = { }
         )
     }
 }

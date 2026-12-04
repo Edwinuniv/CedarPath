@@ -1,6 +1,7 @@
 package com.cedarpath.data
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +25,14 @@ interface TripDao {
     // Marks one trip as completed (true) or not completed (false).
     @Query("UPDATE trips SET isCompleted = :isCompleted WHERE id = :id")
     suspend fun setCompleted(id: Int, isCompleted: Boolean)
+
+    // Deletes one trip. Room finds the row by the trip's id.
+    @Delete
+    suspend fun delete(trip: Trip)
+
+    // Deletes the checklist items of a trip, so no items are left without their trip.
+    @Query("DELETE FROM checklist_items WHERE tripId = :tripId")
+    suspend fun deleteChecklistOfTrip(tripId: Int)
 
     // One trip found by its id, for the detail screen. Null if it does not exist.
     @Query("SELECT * FROM trips WHERE id = :id")
