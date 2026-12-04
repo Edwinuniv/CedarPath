@@ -13,7 +13,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
 import com.cedarpath.data.AppDatabase
 import com.cedarpath.data.ChecklistRepository
+import com.cedarpath.data.TrailRepository
 import com.cedarpath.data.TripRepository
+import com.cedarpath.data.remote.RoutingNetwork
 import com.cedarpath.ui.AppNavHost
 import com.cedarpath.ui.theme.CedarPathTheme
 import com.cedarpath.ui.trips.TripListViewModel
@@ -27,6 +29,7 @@ class MainActivity : ComponentActivity() {
         val db = Room.databaseBuilder(this, AppDatabase::class.java, "cedarpath.db").build()
         val tripRepository = TripRepository(db.tripDao())
         val checklistRepository = ChecklistRepository(db.checklistItemDao())
+        val trailRepository = TrailRepository(RoutingNetwork.api)
         val viewModel = TripListViewModel(tripRepository)
 
         setContent {
@@ -36,6 +39,7 @@ class MainActivity : ComponentActivity() {
                         viewModel = viewModel,
                         tripRepository = tripRepository,
                         checklistRepository = checklistRepository,
+                        trailRepository = trailRepository,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -50,6 +54,7 @@ fun CedarPathApp(
     viewModel: TripListViewModel,
     tripRepository: TripRepository,
     checklistRepository: ChecklistRepository,
+    trailRepository: TrailRepository,
     modifier: Modifier = Modifier
 ) {
     val navController = rememberNavController()
@@ -58,6 +63,7 @@ fun CedarPathApp(
         viewModel = viewModel,
         tripRepository = tripRepository,
         checklistRepository = checklistRepository,
+        trailRepository = trailRepository,
         modifier = modifier
     )
 }

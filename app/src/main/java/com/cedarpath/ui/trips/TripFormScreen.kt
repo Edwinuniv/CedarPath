@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -19,17 +21,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cedarpath.data.SuggestedTrail
+import com.cedarpath.data.TrailPoint
 import com.cedarpath.data.suggestedTrails
 import com.cedarpath.ui.map.TrailMap
 import com.cedarpath.ui.theme.CedarPathTheme
 
 // The form to create a trip. It keeps the typed text and reports Save.
+// The trail on the map comes from TripFormViewModel: the form shows it and reports taps.
 @Composable
 fun TripFormScreen(
+    trailState: TrailPathUiState,
+    chosenPoints: List<TrailPoint>,
+    onMapTap: (TrailPoint) -> Unit,
+    onChooseTrail: (SuggestedTrail) -> Unit,
+    onRetry: () -> Unit,
     onSave: (routeName: String, date: String, difficulty: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -41,11 +51,12 @@ fun TripFormScreen(
     var selectedIndex by rememberSaveable { mutableStateOf(-1) }
     val selectedTrail = suggestedTrails.getOrNull(selectedIndex)
 
-    // Choosing a suggested trail fills the route name and the difficulty.
+    // Choosing a suggested trail fills the route name and the difficulty, and loads its path.
     val chooseTrail = { trail: SuggestedTrail ->
         selectedIndex = suggestedTrails.indexOf(trail)
         routeName = trail.name
         difficulty = trail.difficulty
+        onChooseTrail(trail)
     }
 
     Column(
@@ -55,10 +66,17 @@ fun TripFormScreen(
         Text("New trip", style = MaterialTheme.typography.headlineSmall)
         TrailMap(
             trails = suggestedTrails,
-            selectedTrail = selectedTrail,
+            chosenPoints = chosenPoints,
+            // The path is drawn only when it is loaded.
+            path = if (trailState is TrailPathUiState.Content) trailState.path.points else emptyList(),
             onTrailClick = chooseTrail,
+            onMapTap = { point ->
+                selectedIndex = -1 // the user draws their own trail
+                onMapTap(point)
+            },
             modifier = Modifier.fillMaxWidth().height(250.dp)
         )
+        TrailPathStatus(state = trailState, chosenCount = chosenPoints.size, onRetry = onRetry)
         Text("Suggested trails", style = MaterialTheme.typography.titleSmall)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(suggestedTrails) { trail ->
@@ -107,10 +125,49 @@ fun TripFormScreen(
     }
 }
 
+// One line under the map that tells the user where they are: choosing, loading, the result or an error.
+@Composable
+fun TrailPathStatus(state: TrailPathUiState, chosenCount: Int, onRetry: () -> Unit) {
+    // when on a sealed interface must handle every state.
+    when (state) {
+        is TrailPathUiState.ChoosingPoints -> Text(
+            if (chosenCount == 0) "Tap the map to set the start of your trail, or choose a suggested trail."
+            else "Now tap where the trail ends."
+        )
+        is TrailPathUiState.Loading -> Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            Text("Finding the walking path...")
+        }
+        is TrailPathUiState.Content -> {
+            val hours = state.path.walkingMinutes / 60
+            val minutes = state.path.walkingMinutes % 60
+            Text("%.1f km - about %d h %02d min walking".format(state.path.distanceKm, hours, minutes))
+        }
+        is TrailPathUiState.Error -> Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                state.message,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.weight(1f)
+            )
+            Button(onClick = onRetry) { Text("Retry") }
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
-fun TripFormScreenPreview() {
+fun TrailPathStatusPreview() {
     CedarPathTheme {
-        TripFormScreen(onSave = { _, _, _ -> })
+        TrailPathStatus(
+            state = TrailPathUiState.Error("No internet connection. Check it and try again."),
+            chosenCount = 2,
+            onRetry = {}
+        )
     }
 }
