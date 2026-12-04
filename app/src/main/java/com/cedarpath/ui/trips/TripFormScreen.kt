@@ -30,6 +30,7 @@ import com.cedarpath.data.TrailPath
 import com.cedarpath.data.TrailPoint
 import com.cedarpath.data.suggestedTrails
 import com.cedarpath.ui.map.TrailMap
+import com.cedarpath.ui.map.trailSummary
 import com.cedarpath.ui.theme.CedarPathTheme
 
 // The form to create a trip. It keeps the typed text and reports Save.
@@ -144,11 +145,7 @@ fun TrailPathStatus(state: TrailPathUiState, chosenCount: Int, onRetry: () -> Un
             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
             Text("Finding the walking path...")
         }
-        is TrailPathUiState.Content -> {
-            val hours = state.path.walkingMinutes / 60
-            val minutes = state.path.walkingMinutes % 60
-            Text("%.1f km - about %d h %02d min walking".format(state.path.distanceKm, hours, minutes))
-        }
+        is TrailPathUiState.Content -> Text(trailSummary(state.path.distanceKm, state.path.walkingMinutes))
         is TrailPathUiState.Error -> Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
