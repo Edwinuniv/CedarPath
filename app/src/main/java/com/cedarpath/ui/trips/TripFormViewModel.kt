@@ -21,13 +21,21 @@ sealed interface TrailPathUiState {
 }
 
 // Keeps the start and end the user chose on the map and loads the walking path between them.
-class TripFormViewModel(private val trailRepository: TrailRepository) : ViewModel() {
+// savedTrail is given when editing a trip: the form then opens with that trail already drawn.
+class TripFormViewModel(
+    private val trailRepository: TrailRepository,
+    savedTrail: TrailPath? = null
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<TrailPathUiState>(TrailPathUiState.ChoosingPoints)
+    private val _uiState = MutableStateFlow<TrailPathUiState>(
+        if (savedTrail != null) TrailPathUiState.Content(savedTrail) else TrailPathUiState.ChoosingPoints
+    )
     val uiState = _uiState.asStateFlow()
 
     // The points chosen on the map: empty, only the start, or the start and the end.
-    private val _chosenPoints = MutableStateFlow<List<TrailPoint>>(emptyList())
+    private val _chosenPoints = MutableStateFlow<List<TrailPoint>>(
+        if (savedTrail != null) listOf(savedTrail.points.first(), savedTrail.points.last()) else emptyList()
+    )
     val chosenPoints = _chosenPoints.asStateFlow()
 
     // First tap = start. Second tap = end, then the path is loaded.

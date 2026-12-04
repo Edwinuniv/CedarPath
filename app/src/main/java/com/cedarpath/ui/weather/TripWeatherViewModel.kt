@@ -5,12 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.cedarpath.data.DayForecast
 import com.cedarpath.data.FORECAST_DAYS_AHEAD
 import com.cedarpath.data.Trip
-import com.cedarpath.data.TripRepository
 import com.cedarpath.data.WeatherRepository
 import com.cedarpath.data.textToPath
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
@@ -28,9 +26,10 @@ sealed interface WeatherUiState {
 }
 
 // Loads the weather of the trip day at the start of its trail.
+// It gets the trip itself: when the trip is edited (new date or trail),
+// the screen makes a new TripWeatherViewModel with the new trip.
 class TripWeatherViewModel(
-    private val tripId: Int,
-    private val tripRepository: TripRepository,
+    private val trip: Trip,
     private val weatherRepository: WeatherRepository
 ) : ViewModel() {
 
@@ -45,13 +44,7 @@ class TripWeatherViewModel(
     fun loadWeather() {
         _uiState.value = WeatherUiState.Loading
         viewModelScope.launch {
-            // first(): we only need the trip once, not every change of it.
-            val trip = tripRepository.tripById(tripId).first()
-            _uiState.value = if (trip == null) {
-                WeatherUiState.NotAvailable("Trip not found.")
-            } else {
-                forecastFor(trip)
-            }
+            _uiState.value = forecastFor(trip)
         }
     }
 

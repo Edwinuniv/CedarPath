@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ fun TripDetailScreen(
     onToggleItem: (ChecklistItem) -> Unit,
     onAddItem: (String) -> Unit,
     onRetryWeather: () -> Unit,
+    onEditTrip: () -> Unit,
     onDeleteTrip: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -55,7 +57,10 @@ fun TripDetailScreen(
         }
         Text(trip.routeName, style = MaterialTheme.typography.headlineSmall)
         Text("${trip.date} - ${trip.difficulty}")
-        DeleteTripButton(tripName = trip.routeName, onConfirm = onDeleteTrip)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onEditTrip) { Text("Edit") }
+            DeleteTripButton(tripName = trip.routeName, onConfirm = onDeleteTrip)
+        }
         TripTrailCard(trip = trip)
         TripWeatherCard(state = weatherState, onRetry = onRetryWeather)
 
@@ -115,6 +120,7 @@ fun TripDetailScreenPreview() {
             onToggleItem = { },
             onAddItem = { },
             onRetryWeather = { },
+            onEditTrip = { },
             onDeleteTrip = { }
         )
     }

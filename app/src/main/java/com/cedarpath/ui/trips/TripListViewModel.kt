@@ -35,6 +35,23 @@ class TripListViewModel(private val repository: TripRepository) : ViewModel() {
         }
     }
 
+    // Called by the edit form when the user taps Save.
+    // copy() keeps the id and isCompleted of the trip and changes only the edited values.
+    fun updateTrip(trip: Trip, routeName: String, date: String, difficulty: String, trail: TrailPath) {
+        viewModelScope.launch {
+            repository.updateTrip(
+                trip.copy(
+                    routeName = routeName,
+                    date = date,
+                    difficulty = difficulty,
+                    distanceKm = trail.distanceKm,
+                    walkingMinutes = trail.walkingMinutes,
+                    path = pathToText(trail.points)
+                )
+            )
+        }
+    }
+
     // Called when the user confirms Delete on the trip detail. The lists update by themselves.
     fun deleteTrip(trip: Trip) {
         viewModelScope.launch {

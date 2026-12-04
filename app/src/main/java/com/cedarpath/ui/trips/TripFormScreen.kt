@@ -33,8 +33,9 @@ import com.cedarpath.ui.map.TrailMap
 import com.cedarpath.ui.map.trailSummary
 import com.cedarpath.ui.theme.CedarPathTheme
 
-// The form to create a trip. It keeps the typed text and reports Save.
+// The form to create a trip, also used to edit one. It keeps the typed text and reports Save.
 // The trail on the map comes from TripFormViewModel: the form shows it and reports taps.
+// To edit a trip, the initial... values fill the form with the trip's current values.
 @Composable
 fun TripFormScreen(
     trailState: TrailPathUiState,
@@ -43,11 +44,16 @@ fun TripFormScreen(
     onChooseTrail: (SuggestedTrail) -> Unit,
     onRetry: () -> Unit,
     onSave: (routeName: String, date: String, difficulty: String, trail: TrailPath) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    title: String = "New trip",
+    initialRouteName: String = "",
+    initialDate: String = "",
+    initialDifficulty: String = "Easy"
 ) {
-    var routeName by rememberSaveable { mutableStateOf("") }
-    var date by rememberSaveable { mutableStateOf("") }
-    var difficulty by rememberSaveable { mutableStateOf("Easy") }
+    // The initial values are used only the first time the form is shown.
+    var routeName by rememberSaveable { mutableStateOf(initialRouteName) }
+    var date by rememberSaveable { mutableStateOf(initialDate) }
+    var difficulty by rememberSaveable { mutableStateOf(initialDifficulty) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     // Position of the chosen suggested trail in the list, -1 when none is chosen.
     var selectedIndex by rememberSaveable { mutableStateOf(-1) }
@@ -65,7 +71,7 @@ fun TripFormScreen(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("New trip", style = MaterialTheme.typography.headlineSmall)
+        Text(title, style = MaterialTheme.typography.headlineSmall)
         TrailMap(
             trails = suggestedTrails,
             chosenPoints = chosenPoints,
