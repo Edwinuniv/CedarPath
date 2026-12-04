@@ -2,8 +2,10 @@ package com.cedarpath.ui.trips
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cedarpath.data.TrailPath
 import com.cedarpath.data.Trip
 import com.cedarpath.data.TripRepository
+import com.cedarpath.data.pathToText
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -18,11 +20,18 @@ class TripListViewModel(private val repository: TripRepository) : ViewModel() {
         emptyList()
     )
 
-    // Called by the trip form when the user taps Save.
-    fun addTrip(routeName: String, date: String, difficulty: String) {
+    // Called by the trip form when the user taps Save. The trail comes from the map.
+    fun addTrip(routeName: String, date: String, difficulty: String, trail: TrailPath) {
         viewModelScope.launch {
             repository.addTrip(
-                Trip(routeName = routeName, date = date, difficulty = difficulty)
+                Trip(
+                    routeName = routeName,
+                    date = date,
+                    difficulty = difficulty,
+                    distanceKm = trail.distanceKm,
+                    walkingMinutes = trail.walkingMinutes,
+                    path = pathToText(trail.points)
+                )
             )
         }
     }

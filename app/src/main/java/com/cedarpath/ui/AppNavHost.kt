@@ -54,8 +54,8 @@ fun AppNavHost(
                 onMapTap = { point -> formViewModel.onMapTap(point) },
                 onChooseTrail = { trail -> formViewModel.chooseTrail(trail) },
                 onRetry = { formViewModel.loadPath() },
-                onSave = { routeName, date, difficulty ->
-                    viewModel.addTrip(routeName, date, difficulty)
+                onSave = { routeName, date, difficulty, trail ->
+                    viewModel.addTrip(routeName, date, difficulty, trail)
                     navController.popBackStack()
                 }
             )
