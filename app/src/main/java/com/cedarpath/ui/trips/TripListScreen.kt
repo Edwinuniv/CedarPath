@@ -74,7 +74,8 @@ private fun TripRowContent(trip: Trip, onOpen: () -> Unit, onComplete: (() -> Un
         // weight(1f): the text takes the free space, so long names do not push the buttons out.
         Column(modifier = Modifier.weight(1f)) {
             Text(trip.routeName, style = MaterialTheme.typography.titleMedium)
-            Text("${trip.date} - ${trip.difficulty}")
+            Text(trip.date)
+            DifficultyLabel(trip.difficulty)
             // A completed trip also shows its journal stars, for example "★★★★☆".
             if (trip.isCompleted) {
                 Text(

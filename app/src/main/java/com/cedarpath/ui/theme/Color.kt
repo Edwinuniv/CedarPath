@@ -16,3 +16,8 @@ val Sand = Color(0xFFF8F6F0) // background, warmer than pure white
 val ForestGreenDark = Color(0xFF9CD3A6)
 val TrailBrownDark = Color(0xFFE0C2A0)
 val SkyBlueDark = Color(0xFFA6CBEA)
+
+// Difficulty colors, like trail signs: green easy, orange medium, red hard.
+val EasyGreen = Color(0xFF2E7D32)
+val MediumOrange = Color(0xFFE65100)
+val HardRed = Color(0xFFC62828)
