@@ -17,7 +17,9 @@ import com.cedarpath.data.AppDatabase
 import com.cedarpath.data.ChecklistRepository
 import com.cedarpath.data.TrailRepository
 import com.cedarpath.data.TripRepository
+import com.cedarpath.data.WeatherRepository
 import com.cedarpath.data.remote.RoutingNetwork
+import com.cedarpath.data.remote.WeatherNetwork
 import com.cedarpath.ui.AppBottomBar
 import com.cedarpath.ui.AppNavHost
 import com.cedarpath.ui.theme.CedarPathTheme
@@ -37,6 +39,7 @@ class MainActivity : ComponentActivity() {
         val tripRepository = TripRepository(db.tripDao())
         val checklistRepository = ChecklistRepository(db.checklistItemDao())
         val trailRepository = TrailRepository(RoutingNetwork.api)
+        val weatherRepository = WeatherRepository(WeatherNetwork.api)
         val viewModel = TripListViewModel(tripRepository)
 
         setContent {
@@ -45,7 +48,8 @@ class MainActivity : ComponentActivity() {
                     viewModel = viewModel,
                     tripRepository = tripRepository,
                     checklistRepository = checklistRepository,
-                    trailRepository = trailRepository
+                    trailRepository = trailRepository,
+                    weatherRepository = weatherRepository
                 )
             }
         }
@@ -58,7 +62,8 @@ fun CedarPathApp(
     viewModel: TripListViewModel,
     tripRepository: TripRepository,
     checklistRepository: ChecklistRepository,
-    trailRepository: TrailRepository
+    trailRepository: TrailRepository,
+    weatherRepository: WeatherRepository
 ) {
     val navController = rememberNavController()
     // The route of the screen shown now. It changes at every navigation, so the bar is redrawn.
@@ -90,6 +95,7 @@ fun CedarPathApp(
             tripRepository = tripRepository,
             checklistRepository = checklistRepository,
             trailRepository = trailRepository,
+            weatherRepository = weatherRepository,
             modifier = Modifier.padding(innerPadding)
         )
     }
