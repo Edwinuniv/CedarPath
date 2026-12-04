@@ -47,18 +47,6 @@ fun TrailMap(
                 controller.setZoom(9.0)
                 controller.setCenter(LEBANON_CENTER)
 
-                // Listens to taps on the map itself. It is added first so the markers,
-                // added after it, receive their own taps before it.
-                val tapReceiver = object : MapEventsReceiver {
-                    override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
-                        onMapTap(TrailPoint(p.latitude, p.longitude))
-                        return true
-                    }
-
-                    override fun longPressHelper(p: GeoPoint): Boolean = false
-                }
-                overlays.add(MapEventsOverlay(tapReceiver))
-
                 // One marker per suggested trail, added once when the map is created.
                 for (trail in trails) {
                     val marker = Marker(this)
@@ -73,8 +61,22 @@ fun TrailMap(
                 }
             }
         },
-        // Runs again when the chosen points or the path change: redraw them.
+        // Runs again when the chosen points, the path or the tap function change: redraw them.
         update = { mapView ->
+            // Listens to taps on the map itself. It is made again here, not in factory,
+            // so it always calls the newest onMapTap (factory runs only once, with the first one).
+            // It is put first (index 0) so the markers above it receive their own taps before it.
+            val tapReceiver = object : MapEventsReceiver {
+                override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
+                    onMapTap(TrailPoint(p.latitude, p.longitude))
+                    return true
+                }
+
+                override fun longPressHelper(p: GeoPoint): Boolean = false
+            }
+            mapView.overlays.removeAll { it is MapEventsOverlay }
+            mapView.overlays.add(0, MapEventsOverlay(tapReceiver))
+
             // Remove the old path and the old start/end markers.
             mapView.overlays.removeAll { it is Polyline || (it is Marker && it.id == CHOSEN_POINT_ID) }
 
