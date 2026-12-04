@@ -97,7 +97,15 @@ fun TrailMap(
             // so the map does not jump back while the user is moving it.
             if (path.isNotEmpty() && mapView.tag != path) {
                 val box = BoundingBox.fromGeoPoints(path.map { GeoPoint(it.lat, it.lon) })
-                mapView.zoomToBoundingBox(box, true, 60)
+                // The zoom needs the size of the map. Before the first layout the size is 0,
+                // so in that case we wait until the map has its size on the screen.
+                if (mapView.isLayoutOccurred) {
+                    mapView.zoomToBoundingBox(box, true, 60)
+                } else {
+                    mapView.addOnFirstLayoutListener { _, _, _, _, _ ->
+                        mapView.zoomToBoundingBox(box, false, 60)
+                    }
+                }
                 mapView.tag = path
             }
 
