@@ -3,6 +3,7 @@ package com.cedarpath.ui.map
 import android.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.viewinterop.AndroidView
 import com.cedarpath.data.SuggestedTrail
 import com.cedarpath.data.TrailPoint
@@ -46,18 +47,6 @@ fun TrailMap(
                 controller.setZoom(9.0)
                 controller.setCenter(LEBANON_CENTER)
 
-                // Listens to taps on the map itself. It is added first so the markers,
-                // added after it, receive their own taps before it.
-                val tapReceiver = object : MapEventsReceiver {
-                    override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
-                        onMapTap(TrailPoint(p.latitude, p.longitude))
-                        return true
-                    }
-
-                    override fun longPressHelper(p: GeoPoint): Boolean = false
-                }
-                overlays.add(MapEventsOverlay(tapReceiver))
-
                 // One marker per suggested trail, added once when the map is created.
                 for (trail in trails) {
                     val marker = Marker(this)
@@ -72,8 +61,22 @@ fun TrailMap(
                 }
             }
         },
-        // Runs again when the chosen points or the path change: redraw them.
+        // Runs again when the chosen points, the path or the tap function change: redraw them.
         update = { mapView ->
+            // Listens to taps on the map itself. It is made again here, not in factory,
+            // so it always calls the newest onMapTap (factory runs only once, with the first one).
+            // It is put first (index 0) so the markers above it receive their own taps before it.
+            val tapReceiver = object : MapEventsReceiver {
+                override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
+                    onMapTap(TrailPoint(p.latitude, p.longitude))
+                    return true
+                }
+
+                override fun longPressHelper(p: GeoPoint): Boolean = false
+            }
+            mapView.overlays.removeAll { it is MapEventsOverlay }
+            mapView.overlays.add(0, MapEventsOverlay(tapReceiver))
+
             // Remove the old path and the old start/end markers.
             mapView.overlays.removeAll { it is Polyline || (it is Marker && it.id == CHOSEN_POINT_ID) }
 
@@ -111,6 +114,8 @@ fun TrailMap(
 
             mapView.invalidate() // draw the map again with the changes
         },
-        modifier = modifier
+        // The MapView draws its tiles outside its own size when zoomed in;
+        // clipToBounds cuts the drawing at the edges of the map box.
+        modifier = modifier.clipToBounds()
     )
 }

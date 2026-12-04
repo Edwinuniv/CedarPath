@@ -59,6 +59,12 @@ class TripFormViewModel(
         loadPath()
     }
 
+    // Removes the trail, so the user can draw their own one on the map.
+    fun clearTrail() {
+        _chosenPoints.value = emptyList()
+        _uiState.value = TrailPathUiState.ChoosingPoints
+    }
+
     // Also used by the Retry button.
     fun loadPath() {
         val points = _chosenPoints.value

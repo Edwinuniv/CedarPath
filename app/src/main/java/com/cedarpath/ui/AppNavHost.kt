@@ -67,6 +67,7 @@ fun AppNavHost(
                 chosenPoints = chosenPoints,
                 onMapTap = { point -> formViewModel.onMapTap(point) },
                 onChooseTrail = { trail -> formViewModel.chooseTrail(trail) },
+                onClearTrail = { formViewModel.clearTrail() },
                 onRetry = { formViewModel.loadPath() },
                 onSave = { routeName, date, difficulty, trail ->
                     viewModel.addTrip(routeName, date, difficulty, trail)
@@ -138,6 +139,7 @@ fun AppNavHost(
                     chosenPoints = chosenPoints,
                     onMapTap = { point -> formViewModel.onMapTap(point) },
                     onChooseTrail = { suggested -> formViewModel.chooseTrail(suggested) },
+                    onClearTrail = { formViewModel.clearTrail() },
                     onRetry = { formViewModel.loadPath() },
                     onSave = { routeName, date, difficulty, trail ->
                         viewModel.updateTrip(tripToEdit, routeName, date, difficulty, trail)
