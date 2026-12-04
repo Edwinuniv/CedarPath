@@ -20,6 +20,13 @@ class TripListViewModel(private val repository: TripRepository) : ViewModel() {
         emptyList()
     )
 
+    // Completed trips for the Completed screen, the same way.
+    val completedTrips = repository.completedTrips.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        emptyList()
+    )
+
     // Called when the user taps Done on a trip after the hike.
     // The trip leaves the upcoming list by itself, because the list is a Flow from Room.
     fun completeTrip(trip: Trip) {
