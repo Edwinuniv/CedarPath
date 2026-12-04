@@ -10,5 +10,10 @@ data class Trip(
     val routeName: String,
     val date: String, // typed as "YYYY-MM-DD" so trips sort by date
     val difficulty: String, // "Easy", "Medium" or "Hard"
-    val isCompleted: Boolean = false
+    val isCompleted: Boolean = false,
+    // The trail chosen on the map. It is saved so the trail can be shown again
+    // without internet, which is often missing in the mountains.
+    val distanceKm: Double = 0.0,
+    val walkingMinutes: Int = 0,
+    val path: String = "" // every point as "lat,lon;lat,lon;..." (see TrailRepository.kt)
 )

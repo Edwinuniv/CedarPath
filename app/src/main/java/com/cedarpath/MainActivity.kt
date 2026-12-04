@@ -26,7 +26,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         // Build the database, then the repositories and ViewModel that use it.
-        val db = Room.databaseBuilder(this, AppDatabase::class.java, "cedarpath.db").build()
+        // When the tables change (a new database version), the old database is deleted and made again.
+        // Simple while the app is in development; the old test trips are lost.
+        val db = Room.databaseBuilder(this, AppDatabase::class.java, "cedarpath.db")
+            .fallbackToDestructiveMigration()
+            .build()
         val tripRepository = TripRepository(db.tripDao())
         val checklistRepository = ChecklistRepository(db.checklistItemDao())
         val trailRepository = TrailRepository(RoutingNetwork.api)
