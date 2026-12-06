@@ -52,6 +52,11 @@ fun TripListScreen(
     }
 }
 
+// The day and start time of a trip, for example "2026-12-10 at 07:30".
+// Trips saved before the start time existed only show their date.
+fun tripDateTime(trip: Trip): String =
+    if (trip.startTime.isBlank()) trip.date else "${trip.date} at ${trip.startTime}"
+
 // One trip in the list, on its own card: its name, date and difficulty, an Open button,
 // and a Done button when onComplete is given (completed trips do not need it).
 // The whole card can be tapped to open the trip.
@@ -73,7 +78,7 @@ private fun TripRowContent(trip: Trip, onOpen: () -> Unit, onComplete: (() -> Un
         // weight(1f): the text takes the free space, so long names do not push the buttons out.
         Column(modifier = Modifier.weight(1f)) {
             Text(trip.routeName, style = MaterialTheme.typography.titleMedium)
-            Text(trip.date)
+            Text(tripDateTime(trip))
             DifficultyLabel(trip.difficulty)
             // A completed trip also shows its journal stars, for example "★★★★☆".
             if (trip.isCompleted) {
@@ -101,7 +106,7 @@ fun TripListScreenPreview() {
     CedarPathTheme {
         TripListScreen(
             trips = listOf(
-                Trip(id = 1, routeName = "Qadisha Valley", date = "2026-11-15", difficulty = "Medium"),
+                Trip(id = 1, routeName = "Qadisha Valley", date = "2026-11-15", startTime = "07:30", difficulty = "Medium"),
                 Trip(id = 2, routeName = "Chouf Cedars", date = "2026-11-22", difficulty = "Easy")
             ),
             onAddTrip = { },

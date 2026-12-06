@@ -37,12 +37,20 @@ class TripListViewModel(private val repository: TripRepository) : ViewModel() {
 
     // Called by the edit form when the user taps Save.
     // copy() keeps the id and isCompleted of the trip and changes only the edited values.
-    fun updateTrip(trip: Trip, routeName: String, date: String, difficulty: String, trail: TrailPath) {
+    fun updateTrip(
+        trip: Trip,
+        routeName: String,
+        date: String,
+        startTime: String,
+        difficulty: String,
+        trail: TrailPath
+    ) {
         viewModelScope.launch {
             repository.updateTrip(
                 trip.copy(
                     routeName = routeName,
                     date = date,
+                    startTime = startTime,
                     difficulty = difficulty,
                     distanceKm = trail.distanceKm,
                     walkingMinutes = trail.walkingMinutes,
@@ -68,12 +76,13 @@ class TripListViewModel(private val repository: TripRepository) : ViewModel() {
     }
 
     // Called by the trip form when the user taps Save. The trail comes from the map.
-    fun addTrip(routeName: String, date: String, difficulty: String, trail: TrailPath) {
+    fun addTrip(routeName: String, date: String, startTime: String, difficulty: String, trail: TrailPath) {
         viewModelScope.launch {
             repository.addTrip(
                 Trip(
                     routeName = routeName,
                     date = date,
+                    startTime = startTime,
                     difficulty = difficulty,
                     distanceKm = trail.distanceKm,
                     walkingMinutes = trail.walkingMinutes,

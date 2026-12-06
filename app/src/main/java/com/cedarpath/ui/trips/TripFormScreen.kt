@@ -34,6 +34,8 @@ import com.cedarpath.data.suggestedTrails
 import com.cedarpath.ui.map.TrailMap
 import com.cedarpath.ui.map.trailSummary
 import com.cedarpath.ui.theme.CedarPathTheme
+import java.time.LocalDate
+import java.time.LocalTime
 
 // The form to create a trip, also used to edit one. It keeps the typed text and reports Save.
 // Its title ("New trip" or "Edit trip") is in the top bar (see AppTopBar.kt).
@@ -47,15 +49,18 @@ fun TripFormScreen(
     onChooseTrail: (SuggestedTrail) -> Unit,
     onClearTrail: () -> Unit,
     onRetry: () -> Unit,
-    onSave: (routeName: String, date: String, difficulty: String, trail: TrailPath) -> Unit,
+    onSave: (routeName: String, date: String, startTime: String, difficulty: String, trail: TrailPath) -> Unit,
     modifier: Modifier = Modifier,
     initialRouteName: String = "",
     initialDate: String = "",
+    initialStartTime: String = "",
     initialDifficulty: String = "Easy"
 ) {
     // The initial values are used only the first time the form is shown.
     var routeName by rememberSaveable { mutableStateOf(initialRouteName) }
     var date by rememberSaveable { mutableStateOf(initialDate) }
+    var startTime by rememberSaveable { mutableStateOf(initialStartTime) }
+    var showTimePicker by rememberSaveable { mutableStateOf(false) }
     var difficulty by rememberSaveable { mutableStateOf(initialDifficulty) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     // Position of the chosen suggested trail in the list, -1 when none is chosen.
@@ -139,6 +144,32 @@ fun TripFormScreen(
                 onDismiss = { showDatePicker = false }
             )
         }
+        // The start time is chosen from a clock.
+        OutlinedButton(
+            onClick = { showTimePicker = true },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (startTime.isBlank()) "Choose start time" else "Start time: $startTime")
+        }
+        if (showTimePicker) {
+            TripTimePickerDialog(
+                initialTime = startTime,
+                onTimeChosen = { chosen ->
+                    startTime = chosen
+                    showTimePicker = false
+                },
+                onDismiss = { showTimePicker = false }
+            )
+        }
+        // A trip today cannot start at a time that has already passed.
+        val timeHasPassed = date == LocalDate.now().toString() &&
+            startTime.isNotBlank() && LocalTime.parse(startTime).isBefore(LocalTime.now())
+        if (timeHasPassed) {
+            Text(
+                "This time has already passed today. Choose a later time.",
+                color = MaterialTheme.colorScheme.error
+            )
+        }
         // The difficulty of a suggested trail is set by the trail; the user chooses it only for their own trail.
         val canChooseDifficulty = selectedTrail == null
         Text(if (canChooseDifficulty) "Difficulty: $difficulty" else "Difficulty: $difficulty (set by the trail)")
@@ -150,8 +181,9 @@ fun TripFormScreen(
         // A trip can be saved only when its trail is loaded on the map.
         val trail = (trailState as? TrailPathUiState.Content)?.path
         Button(
-            onClick = { if (trail != null) onSave(routeName, date, difficulty, trail) },
-            enabled = routeName.isNotBlank() && date.isNotBlank() && trail != null
+            onClick = { if (trail != null) onSave(routeName, date, startTime, difficulty, trail) },
+            enabled = routeName.isNotBlank() && date.isNotBlank() && startTime.isNotBlank() &&
+                !timeHasPassed && trail != null
         ) {
             Text("Save trip")
         }

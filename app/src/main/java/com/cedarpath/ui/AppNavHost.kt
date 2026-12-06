@@ -71,8 +71,8 @@ fun AppNavHost(
                 onChooseTrail = { trail -> formViewModel.chooseTrail(trail) },
                 onClearTrail = { formViewModel.clearTrail() },
                 onRetry = { formViewModel.loadPath() },
-                onSave = { routeName, date, difficulty, trail ->
-                    viewModel.addTrip(routeName, date, difficulty, trail)
+                onSave = { routeName, date, startTime, difficulty, trail ->
+                    viewModel.addTrip(routeName, date, startTime, difficulty, trail)
                     navController.popBackStack()
                 }
             )
@@ -144,12 +144,13 @@ fun AppNavHost(
                     onChooseTrail = { suggested -> formViewModel.chooseTrail(suggested) },
                     onClearTrail = { formViewModel.clearTrail() },
                     onRetry = { formViewModel.loadPath() },
-                    onSave = { routeName, date, difficulty, trail ->
-                        viewModel.updateTrip(tripToEdit, routeName, date, difficulty, trail)
+                    onSave = { routeName, date, startTime, difficulty, trail ->
+                        viewModel.updateTrip(tripToEdit, routeName, date, startTime, difficulty, trail)
                         navController.popBackStack() // back to the trip detail
                     },
                     initialRouteName = tripToEdit.routeName,
                     initialDate = tripToEdit.date,
+                    initialStartTime = tripToEdit.startTime,
                     initialDifficulty = tripToEdit.difficulty
                 )
             }
