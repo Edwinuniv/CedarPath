@@ -101,6 +101,8 @@ fun TrailMap(
                 marker.id = CHOSEN_POINT_ID
                 marker.position = GeoPoint(point.lat, point.lon)
                 marker.title = if (index == 0) "Start" else "End"
+                // No info bubble: tapping the marker would open an empty grey box.
+                marker.infoWindow = null
                 mapView.overlays.add(marker)
             }
 
