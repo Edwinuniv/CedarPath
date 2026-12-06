@@ -41,11 +41,17 @@ class TrailRepository(private val api: RoutingApi) {
         val response = api.getRoute("$startLon,$startLat;$endLon,$endLat")
         val route = response.routes.firstOrNull()
             ?: throw IllegalStateException("No path found between these two points")
+        val distanceKm = route.distance / 1000
         return TrailPath(
             // The server sends [longitude, latitude], so index 1 is the latitude.
             points = route.geometry.coordinates.map { TrailPoint(lat = it[1], lon = it[0]) },
-            distanceKm = route.distance / 1000,
-            walkingMinutes = (route.duration / 60).toInt()
+            distanceKm = distanceKm,
+            // The server's time is for walking in a city, too fast for a mountain trail.
+            // So we use the hiking pace instead: distance / speed = hours, x 60 = minutes.
+            walkingMinutes = (distanceKm / HIKING_SPEED_KMH * 60).toInt()
         )
     }
 }
+
+// The usual walking speed of a hiker on a mountain trail, in km per hour.
+private const val HIKING_SPEED_KMH = 4.0
