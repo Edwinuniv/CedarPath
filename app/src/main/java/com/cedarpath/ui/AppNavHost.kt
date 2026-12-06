@@ -129,8 +129,9 @@ fun AppNavHost(
             val trip by remember(tripId) { tripRepository.tripById(tripId) }
                 .collectAsStateWithLifecycle(initialValue = null)
             // The form is shown only once the trip is loaded, so it starts with the trip's values.
+            // Completed trips are never edited (the detail screen has no Edit button for them).
             val tripToEdit = trip
-            if (tripToEdit != null) {
+            if (tripToEdit != null && !tripToEdit.isCompleted) {
                 // Same as the new trip form: kept through a rotation.
                 val formViewModel = viewModel {
                     TripFormViewModel(trailRepository, savedTrail = tripToEdit.savedTrail())

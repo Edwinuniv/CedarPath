@@ -63,7 +63,10 @@ fun TripDetailScreen(
         Text(tripDateTime(trip))
         DifficultyLabel(trip.difficulty)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onEditTrip) { Text("Edit") }
+            // A completed trip is a record of a hike already done, so it cannot be edited.
+            if (!trip.isCompleted) {
+                OutlinedButton(onClick = onEditTrip) { Text("Edit") }
+            }
             DeleteTripButton(tripName = trip.routeName, onConfirm = onDeleteTrip)
         }
         // The journal is written after the hike, so it is shown on completed trips only.
