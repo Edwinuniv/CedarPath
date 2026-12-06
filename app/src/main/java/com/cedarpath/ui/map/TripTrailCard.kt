@@ -12,11 +12,15 @@ import androidx.compose.ui.unit.dp
 import com.cedarpath.data.Trip
 import com.cedarpath.data.textToPath
 
-// "13.5 km - about 3 h 02 min walking". Used by the trip form and the trip detail.
-fun trailSummary(distanceKm: Double, walkingMinutes: Int): String {
-    val hours = walkingMinutes / 60
-    val minutes = walkingMinutes % 60
-    return "%.1f km - about %d h %02d min walking".format(distanceKm, hours, minutes)
+// "13.5 km - about 3 h 22 min walking". Used by the trip form and the trip detail.
+fun trailSummary(distanceKm: Double, walkingMinutes: Int): String =
+    "%.1f km - about %s walking".format(distanceKm, durationText(walkingMinutes))
+
+// 202 -> "3 h 22 min", 14 -> "14 min" (no "0 h" when it is less than an hour).
+fun durationText(totalMinutes: Int): String {
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+    return if (hours == 0) "$minutes min" else "%d h %02d min".format(hours, minutes)
 }
 
 // The saved trail of a trip: the map with its path, then the distance and walking time.
