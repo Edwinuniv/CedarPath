@@ -1,6 +1,8 @@
 package com.cedarpath.ui.trips
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -71,8 +73,10 @@ fun TripFormScreen(
         onChooseTrail(trail)
     }
 
+    // verticalScroll: the form is taller than the screen, so it scrolls to reach Save.
+    // rememberScrollState keeps how far the form is scrolled.
     Column(
-        modifier = modifier.fillMaxSize().padding(16.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         TrailMap(

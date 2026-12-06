@@ -47,6 +47,14 @@ fun TrailMap(
                 controller.setZoom(9.0)
                 controller.setCenter(LEBANON_CENTER)
 
+                // The map is inside a screen that scrolls. When a finger touches the map,
+                // the map asks its parent not to take the touch, so dragging moves the map
+                // and not the whole screen. false = the map still handles the touch itself.
+                setOnTouchListener { view, _ ->
+                    view.parent.requestDisallowInterceptTouchEvent(true)
+                    false
+                }
+
                 // One marker per suggested trail, added once when the map is created.
                 for (trail in trails) {
                     val marker = Marker(this)
