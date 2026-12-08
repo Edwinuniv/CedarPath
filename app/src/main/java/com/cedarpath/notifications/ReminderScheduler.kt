@@ -14,6 +14,9 @@ import java.time.LocalTime
 // The day-before reminder is sent at 18:00, in time to pack the bag in the evening.
 private val DAY_BEFORE_TIME: LocalTime = LocalTime.of(18, 0)
 
+// The journal reminder is sent at 20:00 on the trip day, once the hike is over.
+private val JOURNAL_TIME: LocalTime = LocalTime.of(20, 0)
+
 // How long to wait from now until a day and time. Zero when that moment has already passed,
 // so a trip planned for tomorrow, saved late in the evening, still gets its reminder right away.
 fun delayUntil(day: LocalDate, time: LocalTime): Duration {
@@ -29,10 +32,16 @@ class ReminderScheduler(context: Context) {
 
     // One unique work name per trip and per reminder, so a trip never has two of the same reminder.
     private fun dayBeforeWorkName(tripId: Int) = "trip-reminder-$tripId"
+    private fun journalWorkName(tripId: Int) = "journal-reminder-$tripId"
 
     // Called when a trip is saved or edited. REPLACE: after an edit of the date,
     // the old reminder is cancelled and a new one is planned for the new date.
     fun scheduleTripReminders(trip: Trip) {
+        scheduleDayBefore(trip)
+        scheduleJournal(trip)
+    }
+
+    private fun scheduleDayBefore(trip: Trip) {
         val tripDay = LocalDate.parse(trip.date)
         val today = LocalDate.now()
         if (!tripDay.isAfter(today)) {
@@ -47,8 +56,23 @@ class ReminderScheduler(context: Context) {
         workManager.enqueueUniqueWork(dayBeforeWorkName(trip.id), ExistingWorkPolicy.REPLACE, request)
     }
 
+    // On the evening of the trip day: "How was the hike?"
+    private fun scheduleJournal(trip: Trip) {
+        val tripDay = LocalDate.parse(trip.date)
+        if (tripDay.isBefore(LocalDate.now())) {
+            workManager.cancelUniqueWork(journalWorkName(trip.id))
+            return
+        }
+        val request = OneTimeWorkRequestBuilder<JournalReminderWorker>()
+            .setInitialDelay(delayUntil(tripDay, JOURNAL_TIME))
+            .setInputData(workDataOf(KEY_TRIP_ID to trip.id))
+            .build()
+        workManager.enqueueUniqueWork(journalWorkName(trip.id), ExistingWorkPolicy.REPLACE, request)
+    }
+
     // Called when a trip is deleted or marked done: its reminders are not needed anymore.
     fun cancelTripReminders(tripId: Int) {
         workManager.cancelUniqueWork(dayBeforeWorkName(tripId))
+        workManager.cancelUniqueWork(journalWorkName(tripId))
     }
 }

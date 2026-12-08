@@ -21,6 +21,7 @@ const val CHANNEL_SUGGESTIONS = "suggestions"
 // The types of trip notifications. With the trip id they make a different notification id
 // for each trip and type, for example trip 3 day-before = 31.
 const val NOTIFICATION_DAY_BEFORE = 1
+const val NOTIFICATION_JOURNAL = 2
 
 fun tripNotificationId(tripId: Int, type: Int): Int = tripId * 10 + type
 
