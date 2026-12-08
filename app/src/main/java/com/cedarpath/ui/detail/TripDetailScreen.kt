@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -51,8 +52,10 @@ fun TripDetailScreen(
     // The text typed in the "new item" field. It survives rotation.
     var newLabel by rememberSaveable { mutableStateOf("") }
 
+    // imePadding: when the keyboard opens, the screen shrinks above it,
+    // so the add field at the bottom is not hidden behind the keyboard.
     Column(
-        modifier = modifier.fillMaxSize().padding(16.dp),
+        modifier = modifier.fillMaxSize().imePadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (trip == null) {
