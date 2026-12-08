@@ -20,6 +20,14 @@ class TripListViewModel(private val repository: TripRepository) : ViewModel() {
         emptyList()
     )
 
+    // Called when the user taps Done on a trip after the hike.
+    // The trip leaves the upcoming list by itself, because the list is a Flow from Room.
+    fun completeTrip(trip: Trip) {
+        viewModelScope.launch {
+            repository.completeTrip(trip.id)
+        }
+    }
+
     // Called by the trip form when the user taps Save. The trail comes from the map.
     fun addTrip(routeName: String, date: String, difficulty: String, trail: TrailPath) {
         viewModelScope.launch {

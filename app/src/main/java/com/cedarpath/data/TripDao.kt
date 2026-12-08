@@ -17,6 +17,14 @@ interface TripDao {
     @Query("SELECT * FROM trips WHERE isCompleted = 0 ORDER BY date")
     fun getUpcomingTrips(): Flow<List<Trip>>
 
+    // All completed trips, the most recent first.
+    @Query("SELECT * FROM trips WHERE isCompleted = 1 ORDER BY date DESC")
+    fun getCompletedTrips(): Flow<List<Trip>>
+
+    // Marks one trip as completed (true) or not completed (false).
+    @Query("UPDATE trips SET isCompleted = :isCompleted WHERE id = :id")
+    suspend fun setCompleted(id: Int, isCompleted: Boolean)
+
     // One trip found by its id, for the detail screen. Null if it does not exist.
     @Query("SELECT * FROM trips WHERE id = :id")
     fun getTripById(id: Int): Flow<Trip?>

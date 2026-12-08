@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,6 +26,7 @@ fun TripListScreen(
     trips: List<Trip>,
     onAddTrip: () -> Unit,
     onOpenTrip: (Int) -> Unit,
+    onCompleteTrip: (Trip) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -40,23 +42,34 @@ fun TripListScreen(
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(trips, key = { it.id }) { trip ->
-                TripRow(trip = trip, onOpen = { onOpenTrip(trip.id) })
+                TripRow(
+                    trip = trip,
+                    onOpen = { onOpenTrip(trip.id) },
+                    onComplete = { onCompleteTrip(trip) }
+                )
             }
         }
     }
 }
 
-// One trip in the list: its name, date and difficulty, and an Open button.
+// One trip in the list: its name, date and difficulty, an Open button,
+// and a Done button when onComplete is given (completed trips do not need it).
 @Composable
-fun TripRow(trip: Trip, onOpen: () -> Unit) {
+fun TripRow(trip: Trip, onOpen: () -> Unit, onComplete: (() -> Unit)? = null) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
+        // weight(1f): the text takes the free space, so long names do not push the buttons out.
+        Column(modifier = Modifier.weight(1f)) {
             Text(trip.routeName)
             Text("${trip.date} - ${trip.difficulty}")
+        }
+        if (onComplete != null) {
+            OutlinedButton(onClick = onComplete) {
+                Text("Done")
+            }
         }
         Button(onClick = onOpen) {
             Text("Open")
@@ -74,7 +87,8 @@ fun TripListScreenPreview() {
                 Trip(id = 2, routeName = "Chouf Cedars", date = "2026-11-22", difficulty = "Easy")
             ),
             onAddTrip = { },
-            onOpenTrip = { }
+            onOpenTrip = { },
+            onCompleteTrip = { }
         )
     }
 }
