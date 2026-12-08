@@ -40,8 +40,10 @@ fun CompletedTripsScreen(
     ) {
         // The searched text. rememberSaveable: it stays after a rotation.
         var search by rememberSaveable { mutableStateOf("") }
-        // With an empty search every trip matches, so the whole list is shown.
-        val shownTrips = trips.filter { tripMatches(it, search.trim()) }
+        // The chosen difficulty, kept after a rotation too.
+        var filter by rememberSaveable { mutableStateOf("All") }
+        // With an empty search and "All" every trip matches, so the whole list is shown.
+        val shownTrips = filterByDifficulty(trips, filter).filter { tripMatches(it, search.trim()) }
 
         if (trips.isEmpty()) {
             Text("No completed trips yet. Tap Done on a trip after your hike.")
@@ -53,8 +55,9 @@ fun CompletedTripsScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
+            DifficultyFilter(selected = filter, onSelect = { filter = it })
             if (shownTrips.isEmpty()) {
-                Text("No completed trip matches \"${search.trim()}\".")
+                Text("No completed trip matches this search and difficulty.")
             }
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
