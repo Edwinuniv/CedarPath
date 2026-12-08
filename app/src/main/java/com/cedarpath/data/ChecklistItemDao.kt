@@ -18,6 +18,11 @@ interface ChecklistItemDao {
     @Query("SELECT * FROM checklist_items WHERE tripId = :tripId ORDER BY id")
     fun getItemsForTrip(tripId: Int): Flow<List<ChecklistItem>>
 
+    // For every trip: how many items are ticked and how many there are.
+    // isChecked is saved as 1 or 0, so SUM counts the ticked items.
+    @Query("SELECT tripId, SUM(isChecked) AS packed, COUNT(*) AS total FROM checklist_items GROUP BY tripId")
+    fun getPackingCounts(): Flow<List<PackingCount>>
+
     // Checks or unchecks one item.
     @Query("UPDATE checklist_items SET isChecked = :isChecked WHERE id = :id")
     suspend fun updateChecked(id: Int, isChecked: Boolean)
