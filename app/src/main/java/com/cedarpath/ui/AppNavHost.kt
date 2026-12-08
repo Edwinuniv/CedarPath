@@ -11,10 +11,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.cedarpath.data.ChecklistRepository
+import com.cedarpath.data.TrailRepository
 import com.cedarpath.data.TripRepository
 import com.cedarpath.ui.detail.TripDetailScreen
 import com.cedarpath.ui.detail.TripDetailViewModel
 import com.cedarpath.ui.trips.TripFormScreen
+import com.cedarpath.ui.trips.TripFormViewModel
 import com.cedarpath.ui.trips.TripListScreen
 import com.cedarpath.ui.trips.TripListViewModel
 
@@ -25,6 +27,7 @@ fun AppNavHost(
     viewModel: TripListViewModel,
     tripRepository: TripRepository,
     checklistRepository: ChecklistRepository,
+    trailRepository: TrailRepository,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -41,7 +44,16 @@ fun AppNavHost(
             )
         }
         composable("trip-form") {
+            // A new form ViewModel each time the form opens, so it starts with an empty map.
+            val formViewModel = remember { TripFormViewModel(trailRepository) }
+            val trailState by formViewModel.uiState.collectAsStateWithLifecycle()
+            val chosenPoints by formViewModel.chosenPoints.collectAsStateWithLifecycle()
             TripFormScreen(
+                trailState = trailState,
+                chosenPoints = chosenPoints,
+                onMapTap = { point -> formViewModel.onMapTap(point) },
+                onChooseTrail = { trail -> formViewModel.chooseTrail(trail) },
+                onRetry = { formViewModel.loadPath() },
                 onSave = { routeName, date, difficulty ->
                     viewModel.addTrip(routeName, date, difficulty)
                     navController.popBackStack()
