@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cedarpath.data.ChecklistItem
 import com.cedarpath.data.Trip
+import com.cedarpath.data.suggestedItems
 import com.cedarpath.ui.map.TripTrailCard
 import com.cedarpath.ui.theme.CedarPathTheme
 import com.cedarpath.ui.trips.DeleteTripButton
@@ -96,6 +97,11 @@ fun TripDetailScreen(
                     Text("Checklist", style = MaterialTheme.typography.titleMedium)
                     if (items.isNotEmpty()) {
                         PackingProgress(packed = items.count { it.isChecked }, total = items.size)
+                    }
+                    // Suggestions help to pack for an upcoming trip, so not on completed trips.
+                    val suggestions = suggestedItems(trip.difficulty, items)
+                    if (!trip.isCompleted && suggestions.isNotEmpty()) {
+                        SuggestedItemsRow(suggestions = suggestions, onAdd = onAddItem)
                     }
                 }
             }
