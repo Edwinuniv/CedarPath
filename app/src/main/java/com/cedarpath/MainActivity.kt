@@ -19,6 +19,7 @@ import com.cedarpath.data.TripRepository
 import com.cedarpath.data.WeatherRepository
 import com.cedarpath.data.remote.RoutingNetwork
 import com.cedarpath.data.remote.WeatherNetwork
+import com.cedarpath.notifications.createNotificationChannels
 import com.cedarpath.ui.AppBottomBar
 import com.cedarpath.ui.AppNavHost
 import com.cedarpath.ui.AppTopBar
@@ -29,6 +30,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // The notification channels must exist before the first notification is sent.
+        createNotificationChannels(this)
 
         // Get the database, then build the repositories and ViewModel that use it.
         val db = AppDatabase.getDatabase(this)

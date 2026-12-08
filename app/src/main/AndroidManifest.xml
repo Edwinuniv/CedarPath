@@ -5,6 +5,9 @@
     <!-- Needed to download the map tiles and the trail paths -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Needed from Android 13 to show the trip reminders -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
