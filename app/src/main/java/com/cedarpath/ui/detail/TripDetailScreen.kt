@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -51,32 +52,52 @@ fun TripDetailScreen(
     // The text typed in the "new item" field. It survives rotation.
     var newLabel by rememberSaveable { mutableStateOf("") }
 
+    // imePadding: when the keyboard opens, the screen shrinks above it,
+    // so the add field at the bottom is not hidden behind the keyboard.
     Column(
-        modifier = modifier.fillMaxSize().padding(16.dp),
+        modifier = modifier.fillMaxSize().imePadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (trip == null) {
             Text("Trip not found.")
             return@Column
         }
-        Text(trip.routeName, style = MaterialTheme.typography.headlineSmall)
-        Text(tripDateTime(trip))
-        DifficultyLabel(trip.difficulty)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // A completed trip is a record of a hike already done, so it cannot be edited.
-            if (!trip.isCompleted) {
-                OutlinedButton(onClick = onEditTrip) { Text("Edit") }
+        // Everything above the add field scrolls, so the checklist can grow
+        // while the field stays at the bottom, easy to reach with the thumb.
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(trip.routeName, style = MaterialTheme.typography.headlineSmall)
+                    Text(tripDateTime(trip))
+                    DifficultyLabel(trip.difficulty)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // A completed trip is a record of a hike already done, so it cannot be edited.
+                        if (!trip.isCompleted) {
+                            OutlinedButton(onClick = onEditTrip) { Text("Edit") }
+                        }
+                        DeleteTripButton(tripName = trip.routeName, onConfirm = onDeleteTrip)
+                    }
+                    // The journal is written after the hike, so it is shown on completed trips only.
+                    if (trip.isCompleted) {
+                        TripJournalCard(trip = trip, onSave = onSaveJournal)
+                    }
+                    TripTrailCard(trip = trip)
+                    TripWeatherCard(state = weatherState, onRetry = onRetryWeather)
+                    Text("Checklist", style = MaterialTheme.typography.titleMedium)
+                }
             }
-            DeleteTripButton(tripName = trip.routeName, onConfirm = onDeleteTrip)
+            if (items.isEmpty()) {
+                item { Text("No items yet.") }
+            }
+            items(items, key = { it.id }) { item ->
+                ChecklistRow(item = item, onToggle = { onToggleItem(item) })
+            }
         }
-        // The journal is written after the hike, so it is shown on completed trips only.
-        if (trip.isCompleted) {
-            TripJournalCard(trip = trip, onSave = onSaveJournal)
-        }
-        TripTrailCard(trip = trip)
-        TripWeatherCard(state = weatherState, onRetry = onRetryWeather)
 
-        Text("Checklist", style = MaterialTheme.typography.titleMedium)
+        // The add field and button, always at the bottom of the screen.
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -96,14 +117,6 @@ fun TripDetailScreen(
                 enabled = newLabel.isNotBlank()
             ) {
                 Text("Add")
-            }
-        }
-        if (items.isEmpty()) {
-            Text("No items yet.")
-        }
-        LazyColumn {
-            items(items, key = { it.id }) { item ->
-                ChecklistRow(item = item, onToggle = { onToggleItem(item) })
             }
         }
     }
