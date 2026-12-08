@@ -44,8 +44,10 @@ fun AppNavHost(
     ) {
         composable("trips") {
             val trips by viewModel.upcomingTrips.collectAsStateWithLifecycle()
+            val packingCounts by viewModel.packingCounts.collectAsStateWithLifecycle()
             TripListScreen(
                 trips = trips,
+                packingCounts = packingCounts,
                 onAddTrip = { navController.navigate("trip-form") },
                 onOpenTrip = { tripId -> navController.navigate("trip/$tripId") },
                 onCompleteTrip = { trip -> viewModel.completeTrip(trip) }

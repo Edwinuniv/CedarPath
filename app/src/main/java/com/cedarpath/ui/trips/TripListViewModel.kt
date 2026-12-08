@@ -24,6 +24,13 @@ class TripListViewModel(
         emptyList()
     )
 
+    // The packing count of every trip (for example 5 / 8 packed), found by trip id.
+    val packingCounts = checklistRepository.packingCounts.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        emptyMap()
+    )
+
     // Completed trips for the Completed screen, the same way.
     val completedTrips = repository.completedTrips.stateIn(
         viewModelScope,

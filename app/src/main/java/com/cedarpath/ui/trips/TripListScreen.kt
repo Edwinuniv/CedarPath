@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cedarpath.data.PackingCount
 import com.cedarpath.data.Trip
 import com.cedarpath.ui.theme.CedarPathTheme
 
@@ -25,6 +26,7 @@ import com.cedarpath.ui.theme.CedarPathTheme
 @Composable
 fun TripListScreen(
     trips: List<Trip>,
+    packingCounts: Map<Int, PackingCount>,
     onAddTrip: () -> Unit,
     onOpenTrip: (Int) -> Unit,
     onCompleteTrip: (Trip) -> Unit,
@@ -45,7 +47,8 @@ fun TripListScreen(
                 TripRow(
                     trip = trip,
                     onOpen = { onOpenTrip(trip.id) },
-                    onComplete = { onCompleteTrip(trip) }
+                    onComplete = { onCompleteTrip(trip) },
+                    packing = packingCounts[trip.id]
                 )
             }
         }
@@ -61,15 +64,26 @@ fun tripDateTime(trip: Trip): String =
 // and a Done button when onComplete is given (completed trips do not need it).
 // The whole card can be tapped to open the trip.
 @Composable
-fun TripRow(trip: Trip, onOpen: () -> Unit, onComplete: (() -> Unit)? = null) {
+// packing: the "5 / 8 packed" count, shown on upcoming trips only.
+fun TripRow(
+    trip: Trip,
+    onOpen: () -> Unit,
+    onComplete: (() -> Unit)? = null,
+    packing: PackingCount? = null
+) {
     Card(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-        TripRowContent(trip = trip, onOpen = onOpen, onComplete = onComplete)
+        TripRowContent(trip = trip, onOpen = onOpen, onComplete = onComplete, packing = packing)
     }
 }
 
 // What is inside the card.
 @Composable
-private fun TripRowContent(trip: Trip, onOpen: () -> Unit, onComplete: (() -> Unit)?) {
+private fun TripRowContent(
+    trip: Trip,
+    onOpen: () -> Unit,
+    onComplete: (() -> Unit)?,
+    packing: PackingCount?
+) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -80,6 +94,9 @@ private fun TripRowContent(trip: Trip, onOpen: () -> Unit, onComplete: (() -> Un
             Text(trip.routeName, style = MaterialTheme.typography.titleMedium)
             Text(tripDateTime(trip))
             DifficultyLabel(trip.difficulty)
+            if (packing != null) {
+                Text("${packing.packed} / ${packing.total} packed")
+            }
             // A completed trip also shows its journal stars, for example "★★★★☆".
             if (trip.isCompleted) {
                 Text(
@@ -109,6 +126,7 @@ fun TripListScreenPreview() {
                 Trip(id = 1, routeName = "Qadisha Valley", date = "2026-11-15", startTime = "07:30", difficulty = "Medium"),
                 Trip(id = 2, routeName = "Chouf Cedars", date = "2026-11-22", difficulty = "Easy")
             ),
+            packingCounts = mapOf(1 to PackingCount(tripId = 1, packed = 5, total = 8)),
             onAddTrip = { },
             onOpenTrip = { },
             onCompleteTrip = { }
