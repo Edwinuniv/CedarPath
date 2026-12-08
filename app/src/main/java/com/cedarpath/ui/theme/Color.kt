@@ -11,6 +11,11 @@ val TrailBrown = Color(0xFF7A5C3A)
 val TrailBrownLight = Color(0xFFF2DDC4)
 val SkyBlue = Color(0xFF3E6A8A)
 val Sand = Color(0xFFF8F6F0) // background, warmer than pure white
+// Light green-grey "containers": the bottom bar, the cards and the dialogs are drawn with them.
+// Without them Material3 uses its default lavender colors.
+val MossLight = Color(0xFFEEF1E8) // bottom bar
+val MossMedium = Color(0xFFE8ECE2) // dialogs
+val MossDark = Color(0xFFE0E6DA) // cards
 
 // Dark theme: lighter versions so they stay readable on a dark background
 val ForestGreenDark = Color(0xFF9CD3A6)
