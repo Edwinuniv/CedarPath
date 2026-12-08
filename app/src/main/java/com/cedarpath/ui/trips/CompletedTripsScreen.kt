@@ -48,6 +48,9 @@ fun CompletedTripsScreen(
         if (trips.isEmpty()) {
             Text("No completed trips yet. Tap Done on a trip after your hike.")
         } else {
+            // The stats use all completed trips, not only the ones the search shows.
+            // trips is a Flow from Room, so the card updates as soon as a trip is marked done.
+            HikingStatsCard(stats = hikingStats(trips))
             OutlinedTextField(
                 value = search,
                 onValueChange = { search = it },
