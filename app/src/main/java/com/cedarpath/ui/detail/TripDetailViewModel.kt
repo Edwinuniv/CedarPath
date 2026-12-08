@@ -44,4 +44,18 @@ class TripDetailViewModel(
             checklistRepository.addItem(ChecklistItem(tripId = tripId, label = label))
         }
     }
+
+    // Called when the user saves a new text for an item.
+    fun renameItem(item: ChecklistItem, label: String) {
+        viewModelScope.launch {
+            checklistRepository.renameItem(item.id, label)
+        }
+    }
+
+    // Called when the user deletes an item. The list updates by itself (Flow from Room).
+    fun deleteItem(item: ChecklistItem) {
+        viewModelScope.launch {
+            checklistRepository.deleteItem(item)
+        }
+    }
 }

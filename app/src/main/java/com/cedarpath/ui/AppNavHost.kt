@@ -108,6 +108,8 @@ fun AppNavHost(
                 weatherState = weatherState,
                 onToggleItem = { item -> detailViewModel.toggle(item) },
                 onAddItem = { label -> detailViewModel.addItem(label) },
+                onRenameItem = { item, label -> detailViewModel.renameItem(item, label) },
+                onDeleteItem = { item -> detailViewModel.deleteItem(item) },
                 onRetryWeather = { weatherViewModel?.loadWeather() },
                 onEditTrip = { navController.navigate("trip-edit/$tripId") },
                 onSaveJournal = { notes, rating ->
