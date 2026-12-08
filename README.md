@@ -1,33 +1,91 @@
 # CedarPath
 
 CedarPath is a hiking trip planner and trail journal for Android, written in Kotlin with Jetpack Compose.
-It is for hikers who want to plan their upcoming trips and keep a packing checklist for each one.
+Hikers plan their trips on a map of Lebanon, pack their bag with a checklist, see the weather of the trip day,
+get reminders before and after the hike, and keep a journal of the trails they walked.
 
 Android Development final project, topic 8: "Hiking Trip Planner and Trail Journal".
 Team: Edwin Mouawad and Joe Boukaram.
 
-## Midterm feature: create a trip and tick off packing items
-
-- **Create a trip** (Edwin): enter the route name, the date and the difficulty (Easy, Medium or Hard).
-- **Upcoming trips list** (Edwin): every trip that is not completed yet, the nearest date first.
-- **Trip detail and checklist** (Joe): open a trip, add packing items and tick them off.
-- Everything is saved in a local Room database, so trips and ticked items are still there after the app restarts.
-
-| First start | New trip | Upcoming trips | Packing checklist |
+| Upcoming trips | New trip | Trip detail | Checklist |
 |---|---|---|---|
-| <img src="docs/screenshots/01-empty-list.png" width="200"> | <img src="docs/screenshots/02-form-filled.png" width="200"> | <img src="docs/screenshots/03-trip-list.png" width="200"> | <img src="docs/screenshots/05-detail-checklist.png" width="200"> |
+| <img src="docs/screenshots/01-upcoming-trips.png" width="200"> | <img src="docs/screenshots/02-new-trip.png" width="200"> | <img src="docs/screenshots/03-trip-detail.png" width="200"> | <img src="docs/screenshots/04-checklist.png" width="200"> |
+
+| Completed trips | Trail journal | Reminder settings | Notifications |
+|---|---|---|---|
+| <img src="docs/screenshots/05-completed-trips.png" width="200"> | <img src="docs/screenshots/06-trail-journal.png" width="200"> | <img src="docs/screenshots/07-reminder-settings.png" width="200"> | <img src="docs/screenshots/08-notifications.png" width="200"> |
+
+## Features
+
+### Plan a trip (Edwin)
+
+- **Trip form:** route name, date, start time and difficulty (Easy, Medium or Hard).
+  The date and the time are chosen with a calendar and a clock, and a trip cannot start in the past.
+- **Trail on the map:** choose one of six suggested Lebanese trails (for example Ehden to Horsh Ehden Reserve),
+  or tap a start and an end on the map to draw your own trail.
+  The app finds the real walking path, its distance and the walking time at a hiking pace of 4 km/h.
+- **Weather of the trip day:** the forecast at the start of the trail (sky, temperatures, chance of rain, wind).
+- **Edit and delete** an upcoming trip. A completed trip can no longer be edited.
+- **Upcoming and Completed lists**, switched with the bottom bar. Trips are sorted by date and start time.
+- **Trail journal:** mark a trip as done, give it 1 to 5 stars and write notes about the hike.
+- **Search** the completed trips by name or by words in the journal notes.
+
+### Pack and get reminded (Joe)
+
+- **Packing checklist** for each trip: add, tick, rename and delete items.
+  Six essential items (water, first-aid kit, ...) are added automatically to every new trip.
+- **Packing progress:** "2 / 7 packed" on each trip, with a progress bar on the detail screen.
+- **Suggested items** that fit the difficulty and the weather of the trip (a rain jacket when rain is expected, ...).
+- **Filter** the upcoming and completed trips by difficulty.
+- **Hiking stats** on the Completed screen: number of hikes, kilometres walked, walking time and average stars.
+- **Share a trip plan** with friends through any app (messages, email, ...).
+- **Reminder notifications**, sent even when the app is closed:
+  - the day before a trip, with the number of items still to pack;
+  - the weather forecast the evening before the trip;
+  - on the evening of the trip day, a reminder to write the journal;
+  - once a week, a suggestion to plan a new hike when none is planned.
+
+  Tapping a notification opens the trip. Each reminder can be turned off in the Settings screen.
 
 ## How it is built
 
-- **UI:** Jetpack Compose with Material 3 (`ui/trips`, `ui/detail`)
-- **Navigation:** Navigation Compose with three routes: `trips`, `trip-form` and `trip/{tripId}` (`ui/AppNavHost.kt`)
-- **Architecture:** MVVM. Each screen gets its data from a ViewModel (`TripListViewModel`, `TripDetailViewModel`),
-  which reads it from a repository (`TripRepository`, `ChecklistRepository`).
-- **Local storage:** Room with two tables, `trips` and `checklist_items` (linked by `tripId`) (`data/`)
+- **Architecture:** MVVM. Each screen gets its data from a ViewModel, which reads it from a repository.
+  The screens only show the state and send the user's actions to the ViewModel.
 
-```
-Compose screen  ->  ViewModel  ->  Repository  ->  DAO  ->  Room database
-```
+  ```
+  Compose screen  ->  ViewModel (StateFlow)  ->  Repository  ->  DAO / API  ->  Room database / server
+  ```
+
+- **UI:** Jetpack Compose with Material 3 and a forest green theme (`ui/`).
+- **Navigation:** Navigation Compose with the routes `trips`, `completed`, `settings`, `trip-form`,
+  `trip/{tripId}` and `trip-edit/{tripId}` (`ui/AppNavHost.kt`).
+- **Local storage:** Room with two tables, `trips` and `checklist_items`, linked by `tripId` (`data/`).
+  The reminder settings are saved with DataStore (`data/SettingsRepository.kt`).
+- **Asynchronous work:** coroutines in the ViewModels (`viewModelScope`), Room and Retrofit `suspend` functions,
+  and `Flow`/`StateFlow` so the screens update as soon as the data changes.
+- **Network:** Retrofit with Gson (`data/remote/`) calls two free APIs that need no key:
+  - [Open-Meteo](https://open-meteo.com/) for the weather forecast;
+  - the OpenStreetMap routing server (OSRM, foot profile) for the walking path between two points.
+
+  Loading and error states are shown on the screen, with a Retry button.
+- **Map:** osmdroid shows the OpenStreetMap map, the trail and its start and end (`ui/map/`).
+- **Background work:** WorkManager plans one reminder job per trip and the weekly suggestion
+  (`notifications/ReminderScheduler.kt`). Each job is a `CoroutineWorker` that reads the trip from Room
+  and shows a notification on its own channel (`notifications/`).
+
+### Packages
+
+| Package | Contents |
+|---|---|
+| `data` | Room entities, DAOs, the database and the repositories |
+| `data/remote` | Retrofit interfaces and the DTOs of the weather and routing APIs |
+| `notifications` | Notification channels, the reminder workers and the scheduler |
+| `ui/trips` | Trip form, Upcoming and Completed lists, journal, filter and stats |
+| `ui/detail` | Trip detail screen and checklist |
+| `ui/map` | Map with the trail |
+| `ui/weather` | Weather card and its ViewModel |
+| `ui/settings` | Reminder settings screen |
+| `ui/theme` | Colors, theme and typography |
 
 ## How to run the app
 
@@ -40,7 +98,9 @@ Compose screen  ->  ViewModel  ->  Repository  ->  DAO  ->  Room database
    The project needs **JDK 17 or 21** for Gradle
    (Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JDK).
 4. Connect an Android phone with USB debugging turned on, or start an emulator (Android 8.0 / API 26 or newer).
+   The phone needs internet for the map, the trails and the weather.
 5. Press **Run** (the green play button) to install and open CedarPath.
+   On Android 13 and newer, allow notifications when the app asks, to get the reminders.
 
 From the command line you can also build the app with:
 ```
@@ -52,14 +112,20 @@ If an older test version of the app was installed and it crashes on start, unins
 
 ## Try it
 
-1. Tap **Add trip**, type a route name and a date (for example `2026-12-05`), choose a difficulty, tap **Save trip**.
-2. The trip appears in **Upcoming trips**. Tap **Open**.
-3. Type a packing item (for example `Water bottle`) and tap **Add**. Tick it.
-4. Close the app and open it again: the trip and the ticked item are still there.
+1. Tap **Add trip** and choose a suggested trail, for example **Ehden to Horsh Ehden Reserve**.
+   The trail, its distance and the walking time appear on the map.
+2. Choose a date and a start time, then tap **Save trip**.
+3. Tap **Open** on the trip: you see the trail, the weather of the trip day and the checklist.
+   Tick some items and add a suggested one.
+4. Go back and tap **Done** on the trip. Open the **Completed** tab, open the trip,
+   give it stars and write how the hike was.
+5. Open the settings (gear icon) to choose which reminders you get.
 
-## Next steps (final project)
+## How to extend the app
 
-- Mark trips as completed and show them in a trail journal
-- Edit and delete trips and checklist items
-- Weather for the trip date from an online API, with loading and error states
-- A reminder notification before a trip
+- **A new screen:** add a ViewModel and a repository function for its data, then a `composable(...)` route
+  in `ui/AppNavHost.kt`.
+- **A new trip field:** add it to `Trip` and raise the database version in `AppDatabase`.
+- **A new suggested trail:** add it to the list in `data/SuggestedTrail.kt`.
+- **A new reminder:** write a `CoroutineWorker` in `notifications/`, plan it in `ReminderScheduler`
+  and add its switch to the settings.
