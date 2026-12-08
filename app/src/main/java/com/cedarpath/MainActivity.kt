@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
         val checklistRepository = ChecklistRepository(db.checklistItemDao())
         val trailRepository = TrailRepository(RoutingNetwork.api)
         val weatherRepository = WeatherRepository(WeatherNetwork.api)
-        val viewModel = TripListViewModel(tripRepository)
+        val viewModel = TripListViewModel(tripRepository, checklistRepository)
 
         setContent {
             CedarPathTheme {

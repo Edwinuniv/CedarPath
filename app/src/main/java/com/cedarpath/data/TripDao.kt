@@ -11,9 +11,9 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TripDao {
 
-    // Saves a new trip. Room creates its id.
+    // Saves a new trip. Room creates its id and gives it back, so the checklist can use it.
     @Insert
-    suspend fun insert(trip: Trip)
+    suspend fun insert(trip: Trip): Long
 
     // All trips that are not completed yet, the nearest date and time first.
     @Query("SELECT * FROM trips WHERE isCompleted = 0 ORDER BY date, startTime")
