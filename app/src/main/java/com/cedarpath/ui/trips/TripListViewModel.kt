@@ -7,6 +7,7 @@ import com.cedarpath.data.TrailPath
 import com.cedarpath.data.Trip
 import com.cedarpath.data.TripRepository
 import com.cedarpath.data.pathToText
+import com.cedarpath.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -14,7 +15,8 @@ import kotlinx.coroutines.launch
 // Holds the trip list for the screens and saves new trips.
 class TripListViewModel(
     private val repository: TripRepository,
-    private val checklistRepository: ChecklistRepository
+    private val checklistRepository: ChecklistRepository,
+    private val reminderScheduler: ReminderScheduler
 ) : ViewModel() {
 
     // Upcoming trips as state the screen can collect. Starts as an empty list.
@@ -44,6 +46,7 @@ class TripListViewModel(
         viewModelScope.launch {
             repository.completeTrip(trip.id)
         }
+        reminderScheduler.cancelTripReminders(trip.id)
     }
 
     // Called by the edit form when the user taps Save.
@@ -56,19 +59,20 @@ class TripListViewModel(
         difficulty: String,
         trail: TrailPath
     ) {
+        val updatedTrip = trip.copy(
+            routeName = routeName,
+            date = date,
+            startTime = startTime,
+            difficulty = difficulty,
+            distanceKm = trail.distanceKm,
+            walkingMinutes = trail.walkingMinutes,
+            path = pathToText(trail.points)
+        )
         viewModelScope.launch {
-            repository.updateTrip(
-                trip.copy(
-                    routeName = routeName,
-                    date = date,
-                    startTime = startTime,
-                    difficulty = difficulty,
-                    distanceKm = trail.distanceKm,
-                    walkingMinutes = trail.walkingMinutes,
-                    path = pathToText(trail.points)
-                )
-            )
+            repository.updateTrip(updatedTrip)
         }
+        // The date may have changed, so the reminders are planned again.
+        reminderScheduler.scheduleTripReminders(updatedTrip)
     }
 
     // Called when the user taps Save journal on a completed trip.
@@ -84,24 +88,26 @@ class TripListViewModel(
         viewModelScope.launch {
             repository.deleteTrip(trip)
         }
+        reminderScheduler.cancelTripReminders(trip.id)
     }
 
     // Called by the trip form when the user taps Save. The trail comes from the map.
     // The new trip starts with the essential items already in its checklist.
     fun addTrip(routeName: String, date: String, startTime: String, difficulty: String, trail: TrailPath) {
+        val newTrip = Trip(
+            routeName = routeName,
+            date = date,
+            startTime = startTime,
+            difficulty = difficulty,
+            distanceKm = trail.distanceKm,
+            walkingMinutes = trail.walkingMinutes,
+            path = pathToText(trail.points)
+        )
         viewModelScope.launch {
-            val tripId = repository.addTrip(
-                Trip(
-                    routeName = routeName,
-                    date = date,
-                    startTime = startTime,
-                    difficulty = difficulty,
-                    distanceKm = trail.distanceKm,
-                    walkingMinutes = trail.walkingMinutes,
-                    path = pathToText(trail.points)
-                )
-            )
+            val tripId = repository.addTrip(newTrip)
             checklistRepository.addEssentialItems(tripId)
+            // The reminders need the id Room just gave to the trip.
+            reminderScheduler.scheduleTripReminders(newTrip.copy(id = tripId))
         }
     }
 }

@@ -19,6 +19,7 @@ import com.cedarpath.data.TripRepository
 import com.cedarpath.data.WeatherRepository
 import com.cedarpath.data.remote.RoutingNetwork
 import com.cedarpath.data.remote.WeatherNetwork
+import com.cedarpath.notifications.ReminderScheduler
 import com.cedarpath.notifications.createNotificationChannels
 import com.cedarpath.ui.AppBottomBar
 import com.cedarpath.ui.AppNavHost
@@ -40,7 +41,8 @@ class MainActivity : ComponentActivity() {
         val checklistRepository = ChecklistRepository(db.checklistItemDao())
         val trailRepository = TrailRepository(RoutingNetwork.api)
         val weatherRepository = WeatherRepository(WeatherNetwork.api)
-        val viewModel = TripListViewModel(tripRepository, checklistRepository)
+        val reminderScheduler = ReminderScheduler(applicationContext)
+        val viewModel = TripListViewModel(tripRepository, checklistRepository, reminderScheduler)
 
         setContent {
             CedarPathTheme {

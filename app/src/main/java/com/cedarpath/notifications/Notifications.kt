@@ -18,6 +18,12 @@ const val CHANNEL_TRIP_REMINDERS = "trip_reminders"
 const val CHANNEL_WEATHER = "weather"
 const val CHANNEL_SUGGESTIONS = "suggestions"
 
+// The types of trip notifications. With the trip id they make a different notification id
+// for each trip and type, for example trip 3 day-before = 31.
+const val NOTIFICATION_DAY_BEFORE = 1
+
+fun tripNotificationId(tripId: Int, type: Int): Int = tripId * 10 + type
+
 // The name of the extra that carries the trip id from a notification to MainActivity.
 const val EXTRA_TRIP_ID = "tripId"
 
