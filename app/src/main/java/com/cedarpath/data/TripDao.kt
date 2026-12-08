@@ -15,12 +15,12 @@ interface TripDao {
     @Insert
     suspend fun insert(trip: Trip)
 
-    // All trips that are not completed yet, the nearest date first.
-    @Query("SELECT * FROM trips WHERE isCompleted = 0 ORDER BY date")
+    // All trips that are not completed yet, the nearest date and time first.
+    @Query("SELECT * FROM trips WHERE isCompleted = 0 ORDER BY date, startTime")
     fun getUpcomingTrips(): Flow<List<Trip>>
 
     // All completed trips, the most recent first.
-    @Query("SELECT * FROM trips WHERE isCompleted = 1 ORDER BY date DESC")
+    @Query("SELECT * FROM trips WHERE isCompleted = 1 ORDER BY date DESC, startTime DESC")
     fun getCompletedTrips(): Flow<List<Trip>>
 
     // Marks one trip as completed (true) or not completed (false).

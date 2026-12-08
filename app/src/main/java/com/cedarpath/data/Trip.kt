@@ -9,6 +9,7 @@ data class Trip(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val routeName: String,
     val date: String, // typed as "YYYY-MM-DD" so trips sort by date
+    val startTime: String = "", // "HH:mm" in 24 hours, for example "07:30"
     val difficulty: String, // "Easy", "Medium" or "Hard"
     val isCompleted: Boolean = false,
     // The trail chosen on the map. It is saved so the trail can be shown again
