@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.room.Room
 import com.cedarpath.data.AppDatabase
 import com.cedarpath.data.ChecklistRepository
 import com.cedarpath.data.TrailRepository
@@ -31,12 +30,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Build the database, then the repositories and ViewModel that use it.
-        // When the tables change (a new database version), the old database is deleted and made again.
-        // Simple while the app is in development; the old test trips are lost.
-        val db = Room.databaseBuilder(this, AppDatabase::class.java, "cedarpath.db")
-            .fallbackToDestructiveMigration()
-            .build()
+        // Get the database, then build the repositories and ViewModel that use it.
+        val db = AppDatabase.getDatabase(this)
         val tripRepository = TripRepository(db.tripDao())
         val checklistRepository = ChecklistRepository(db.checklistItemDao())
         val trailRepository = TrailRepository(RoutingNetwork.api)
