@@ -11,7 +11,8 @@ class TripRepository(private val dao: TripDao) {
 
     suspend fun completeTrip(id: Int) = dao.setCompleted(id, true)
 
-    suspend fun addTrip(trip: Trip) = dao.insert(trip)
+    // Gives back the id Room chose for the new trip.
+    suspend fun addTrip(trip: Trip): Int = dao.insert(trip).toInt()
 
     suspend fun updateTrip(trip: Trip) = dao.update(trip)
 
