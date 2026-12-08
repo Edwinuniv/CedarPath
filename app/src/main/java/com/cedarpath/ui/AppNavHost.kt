@@ -13,6 +13,7 @@ import androidx.navigation.navArgument
 import com.cedarpath.data.ChecklistRepository
 import com.cedarpath.data.TrailRepository
 import com.cedarpath.data.TripRepository
+import com.cedarpath.data.WeatherRepository
 import com.cedarpath.ui.detail.TripDetailScreen
 import com.cedarpath.ui.detail.TripDetailViewModel
 import com.cedarpath.ui.trips.CompletedTripsScreen
@@ -20,6 +21,7 @@ import com.cedarpath.ui.trips.TripFormScreen
 import com.cedarpath.ui.trips.TripFormViewModel
 import com.cedarpath.ui.trips.TripListScreen
 import com.cedarpath.ui.trips.TripListViewModel
+import com.cedarpath.ui.weather.TripWeatherViewModel
 
 // Maps each route to its screen. The list ("trips") opens first.
 @Composable
@@ -29,6 +31,7 @@ fun AppNavHost(
     tripRepository: TripRepository,
     checklistRepository: ChecklistRepository,
     trailRepository: TrailRepository,
+    weatherRepository: WeatherRepository,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -79,13 +82,20 @@ fun AppNavHost(
             val detailViewModel = remember(tripId) {
                 TripDetailViewModel(tripId, tripRepository, checklistRepository)
             }
+            // The weather of this trip has its own ViewModel, so the checklist code does not change.
+            val weatherViewModel = remember(tripId) {
+                TripWeatherViewModel(tripId, tripRepository, weatherRepository)
+            }
             val trip by detailViewModel.trip.collectAsStateWithLifecycle()
             val items by detailViewModel.items.collectAsStateWithLifecycle()
+            val weatherState by weatherViewModel.uiState.collectAsStateWithLifecycle()
             TripDetailScreen(
                 trip = trip,
                 items = items,
+                weatherState = weatherState,
                 onToggleItem = { item -> detailViewModel.toggle(item) },
-                onAddItem = { label -> detailViewModel.addItem(label) }
+                onAddItem = { label -> detailViewModel.addItem(label) },
+                onRetryWeather = { weatherViewModel.loadWeather() }
             )
         }
     }
