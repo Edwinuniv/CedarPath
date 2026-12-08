@@ -99,7 +99,9 @@ fun TripDetailScreen(
                         PackingProgress(packed = items.count { it.isChecked }, total = items.size)
                     }
                     // Suggestions help to pack for an upcoming trip, so not on completed trips.
-                    val suggestions = suggestedItems(trip.difficulty, items)
+                    // The weather suggestions come once the forecast is loaded.
+                    val forecast = (weatherState as? WeatherUiState.Content)?.forecast
+                    val suggestions = suggestedItems(trip.difficulty, forecast, items)
                     if (!trip.isCompleted && suggestions.isNotEmpty()) {
                         SuggestedItemsRow(suggestions = suggestions, onAdd = onAddItem)
                     }
