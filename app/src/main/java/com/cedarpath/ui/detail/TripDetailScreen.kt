@@ -28,6 +28,7 @@ import com.cedarpath.data.Trip
 import com.cedarpath.ui.map.TripTrailCard
 import com.cedarpath.ui.theme.CedarPathTheme
 import com.cedarpath.ui.trips.DeleteTripButton
+import com.cedarpath.ui.trips.DifficultyLabel
 import com.cedarpath.ui.trips.TripJournalCard
 import com.cedarpath.ui.weather.TripWeatherCard
 import com.cedarpath.ui.weather.WeatherUiState
@@ -58,7 +59,8 @@ fun TripDetailScreen(
             return@Column
         }
         Text(trip.routeName, style = MaterialTheme.typography.headlineSmall)
-        Text("${trip.date} - ${trip.difficulty}")
+        Text(trip.date)
+        DifficultyLabel(trip.difficulty)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onEditTrip) { Text("Edit") }
             DeleteTripButton(tripName = trip.routeName, onConfirm = onDeleteTrip)
