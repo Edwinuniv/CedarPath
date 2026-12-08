@@ -12,6 +12,19 @@ data class TrailPath(
     val walkingMinutes: Int
 )
 
+// Room saves simple values like text and numbers, not lists of points.
+// So the path is saved as one text: "34.2432,36.0486;34.2441,36.0479;..."
+fun pathToText(points: List<TrailPoint>): String =
+    points.joinToString(";") { "${it.lat},${it.lon}" }
+
+// The opposite: turns the saved text back into points. An empty text gives no points.
+fun textToPath(text: String): List<TrailPoint> =
+    if (text.isBlank()) emptyList()
+    else text.split(";").map { pair ->
+        val (lat, lon) = pair.split(",")
+        TrailPoint(lat.toDouble(), lon.toDouble())
+    }
+
 // Asks the routing server for the real walking path and turns the DTOs into a TrailPath.
 // The server names (routes, geometry, coordinates) stay here and do not reach the screens.
 class TrailRepository(private val api: RoutingApi) {

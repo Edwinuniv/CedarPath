@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cedarpath.data.SuggestedTrail
+import com.cedarpath.data.TrailPath
 import com.cedarpath.data.TrailPoint
 import com.cedarpath.data.suggestedTrails
 import com.cedarpath.ui.map.TrailMap
@@ -40,7 +41,7 @@ fun TripFormScreen(
     onMapTap: (TrailPoint) -> Unit,
     onChooseTrail: (SuggestedTrail) -> Unit,
     onRetry: () -> Unit,
-    onSave: (routeName: String, date: String, difficulty: String) -> Unit,
+    onSave: (routeName: String, date: String, difficulty: String, trail: TrailPath) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var routeName by rememberSaveable { mutableStateOf("") }
@@ -116,9 +117,11 @@ fun TripFormScreen(
             Button(onClick = { difficulty = "Medium" }) { Text("Medium") }
             Button(onClick = { difficulty = "Hard" }) { Text("Hard") }
         }
+        // A trip can be saved only when its trail is loaded on the map.
+        val trail = (trailState as? TrailPathUiState.Content)?.path
         Button(
-            onClick = { onSave(routeName, date, difficulty) },
-            enabled = routeName.isNotBlank() && date.isNotBlank()
+            onClick = { if (trail != null) onSave(routeName, date, difficulty, trail) },
+            enabled = routeName.isNotBlank() && date.isNotBlank() && trail != null
         ) {
             Text("Save trip")
         }
