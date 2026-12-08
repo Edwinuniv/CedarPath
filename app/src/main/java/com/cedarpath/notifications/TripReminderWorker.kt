@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.cedarpath.data.AppDatabase
+import com.cedarpath.data.SettingsRepository
+import com.cedarpath.data.dataStore
 import com.cedarpath.data.ChecklistRepository
 import com.cedarpath.data.TripRepository
 import kotlinx.coroutines.flow.first
@@ -20,6 +22,10 @@ class TripReminderWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
+        // The hiker turned this reminder off in the Settings screen.
+        val settings = SettingsRepository(applicationContext.dataStore).reminderSettings.first()
+        if (!settings.dayBefore) return Result.success()
+
         val tripId = inputData.getInt(KEY_TRIP_ID, -1)
         // The worker reads the data through the repositories, like the ViewModels.
         val db = AppDatabase.getDatabase(applicationContext)
