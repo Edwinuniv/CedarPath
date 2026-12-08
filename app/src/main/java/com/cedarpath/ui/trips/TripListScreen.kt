@@ -34,7 +34,6 @@ fun TripListScreen(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("Upcoming trips", style = MaterialTheme.typography.headlineSmall)
         Button(onClick = onAddTrip) {
             Text("Add trip")
         }
