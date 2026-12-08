@@ -52,6 +52,14 @@ class TripListViewModel(private val repository: TripRepository) : ViewModel() {
         }
     }
 
+    // Called when the user taps Save journal on a completed trip.
+    // The detail screen updates by itself, because the trip is a Flow from Room.
+    fun saveJournal(trip: Trip, notes: String, rating: Int) {
+        viewModelScope.launch {
+            repository.saveJournal(trip.id, notes, rating)
+        }
+    }
+
     // Called when the user confirms Delete on the trip detail. The lists update by themselves.
     fun deleteTrip(trip: Trip) {
         viewModelScope.launch {

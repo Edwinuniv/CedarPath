@@ -28,6 +28,7 @@ import com.cedarpath.data.Trip
 import com.cedarpath.ui.map.TripTrailCard
 import com.cedarpath.ui.theme.CedarPathTheme
 import com.cedarpath.ui.trips.DeleteTripButton
+import com.cedarpath.ui.trips.TripJournalCard
 import com.cedarpath.ui.weather.TripWeatherCard
 import com.cedarpath.ui.weather.WeatherUiState
 
@@ -42,6 +43,7 @@ fun TripDetailScreen(
     onRetryWeather: () -> Unit,
     onEditTrip: () -> Unit,
     onDeleteTrip: () -> Unit,
+    onSaveJournal: (notes: String, rating: Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // The text typed in the "new item" field. It survives rotation.
@@ -60,6 +62,10 @@ fun TripDetailScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onEditTrip) { Text("Edit") }
             DeleteTripButton(tripName = trip.routeName, onConfirm = onDeleteTrip)
+        }
+        // The journal is written after the hike, so it is shown on completed trips only.
+        if (trip.isCompleted) {
+            TripJournalCard(trip = trip, onSave = onSaveJournal)
         }
         TripTrailCard(trip = trip)
         TripWeatherCard(state = weatherState, onRetry = onRetryWeather)
@@ -121,7 +127,8 @@ fun TripDetailScreenPreview() {
             onAddItem = { },
             onRetryWeather = { },
             onEditTrip = { },
-            onDeleteTrip = { }
+            onDeleteTrip = { },
+            onSaveJournal = { _, _ -> }
         )
     }
 }

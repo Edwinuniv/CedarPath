@@ -107,6 +107,9 @@ fun AppNavHost(
                 onAddItem = { label -> detailViewModel.addItem(label) },
                 onRetryWeather = { weatherViewModel?.loadWeather() },
                 onEditTrip = { navController.navigate("trip-edit/$tripId") },
+                onSaveJournal = { notes, rating ->
+                    trip?.let { viewModel.saveJournal(it, notes, rating) }
+                },
                 onDeleteTrip = {
                     // trip is not null here: the Delete button is only shown with a trip.
                     trip?.let { viewModel.deleteTrip(it) }
