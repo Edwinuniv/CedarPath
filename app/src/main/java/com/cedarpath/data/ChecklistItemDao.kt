@@ -1,6 +1,7 @@
 package com.cedarpath.data
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
@@ -20,4 +21,12 @@ interface ChecklistItemDao {
     // Checks or unchecks one item.
     @Query("UPDATE checklist_items SET isChecked = :isChecked WHERE id = :id")
     suspend fun updateChecked(id: Int, isChecked: Boolean)
+
+    // Changes the text of one item, for example to fix a typo.
+    @Query("UPDATE checklist_items SET label = :label WHERE id = :id")
+    suspend fun updateLabel(id: Int, label: String)
+
+    // Deletes one item. Room finds the row by the item's id.
+    @Delete
+    suspend fun delete(item: ChecklistItem)
 }
