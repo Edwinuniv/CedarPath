@@ -95,7 +95,12 @@ fun AppNavHost(
                 weatherState = weatherState,
                 onToggleItem = { item -> detailViewModel.toggle(item) },
                 onAddItem = { label -> detailViewModel.addItem(label) },
-                onRetryWeather = { weatherViewModel.loadWeather() }
+                onRetryWeather = { weatherViewModel.loadWeather() },
+                onDeleteTrip = {
+                    // trip is not null here: the Delete button is only shown with a trip.
+                    trip?.let { viewModel.deleteTrip(it) }
+                    navController.popBackStack() // back to the list the user came from
+                }
             )
         }
     }

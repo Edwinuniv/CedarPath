@@ -13,5 +13,11 @@ class TripRepository(private val dao: TripDao) {
 
     suspend fun addTrip(trip: Trip) = dao.insert(trip)
 
+    // The checklist items first, then the trip itself.
+    suspend fun deleteTrip(trip: Trip) {
+        dao.deleteChecklistOfTrip(trip.id)
+        dao.delete(trip)
+    }
+
     fun tripById(id: Int): Flow<Trip?> = dao.getTripById(id)
 }
