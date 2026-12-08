@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
         val trailRepository = TrailRepository(RoutingNetwork.api)
         val weatherRepository = WeatherRepository(WeatherNetwork.api)
         val reminderScheduler = ReminderScheduler(applicationContext)
+        reminderScheduler.scheduleWeeklySuggestion()
         val viewModel = TripListViewModel(tripRepository, checklistRepository, reminderScheduler)
 
         // When the app is opened from a trip notification, the intent carries the trip id.
