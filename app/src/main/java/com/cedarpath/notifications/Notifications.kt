@@ -22,6 +22,7 @@ const val CHANNEL_SUGGESTIONS = "suggestions"
 // for each trip and type, for example trip 3 day-before = 31.
 const val NOTIFICATION_DAY_BEFORE = 1
 const val NOTIFICATION_JOURNAL = 2
+const val NOTIFICATION_WEATHER = 3
 
 fun tripNotificationId(tripId: Int, type: Int): Int = tripId * 10 + type
 
