@@ -17,6 +17,7 @@ import com.cedarpath.data.TrailRepository
 import com.cedarpath.data.TripRepository
 import com.cedarpath.data.WeatherRepository
 import com.cedarpath.data.savedTrail
+import com.cedarpath.notifications.NotificationPermissionCard
 import com.cedarpath.ui.detail.TripDetailScreen
 import com.cedarpath.ui.detail.TripDetailViewModel
 import com.cedarpath.ui.detail.shareTrip
@@ -52,7 +53,8 @@ fun AppNavHost(
                 packingCounts = packingCounts,
                 onAddTrip = { navController.navigate("trip-form") },
                 onOpenTrip = { tripId -> navController.navigate("trip/$tripId") },
-                onCompleteTrip = { trip -> viewModel.completeTrip(trip) }
+                onCompleteTrip = { trip -> viewModel.completeTrip(trip) },
+                topCard = { NotificationPermissionCard() }
             )
         }
         composable("completed") {

@@ -34,7 +34,9 @@ fun TripListScreen(
     onAddTrip: () -> Unit,
     onOpenTrip: (Int) -> Unit,
     onCompleteTrip: (Trip) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // Shown under the Add trip button, for example the card that asks for notifications.
+    topCard: @Composable () -> Unit = { }
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
@@ -47,6 +49,7 @@ fun TripListScreen(
         Button(onClick = onAddTrip) {
             Text("Add trip")
         }
+        topCard()
         if (trips.isEmpty()) {
             Text("No upcoming trips yet.")
         } else {

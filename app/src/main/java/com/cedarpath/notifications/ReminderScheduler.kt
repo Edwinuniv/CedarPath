@@ -1,0 +1,54 @@
+package com.cedarpath.notifications
+
+import android.content.Context
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
+import com.cedarpath.data.Trip
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+// The day-before reminder is sent at 18:00, in time to pack the bag in the evening.
+private val DAY_BEFORE_TIME: LocalTime = LocalTime.of(18, 0)
+
+// How long to wait from now until a day and time. Zero when that moment has already passed,
+// so a trip planned for tomorrow, saved late in the evening, still gets its reminder right away.
+fun delayUntil(day: LocalDate, time: LocalTime): Duration {
+    val delay = Duration.between(LocalDateTime.now(), LocalDateTime.of(day, time))
+    return if (delay.isNegative) Duration.ZERO else delay
+}
+
+// Plans and cancels the background reminders of the trips with WorkManager.
+// The ViewModel calls it; it does not know about screens.
+class ReminderScheduler(context: Context) {
+
+    private val workManager = WorkManager.getInstance(context)
+
+    // One unique work name per trip and per reminder, so a trip never has two of the same reminder.
+    private fun dayBeforeWorkName(tripId: Int) = "trip-reminder-$tripId"
+
+    // Called when a trip is saved or edited. REPLACE: after an edit of the date,
+    // the old reminder is cancelled and a new one is planned for the new date.
+    fun scheduleTripReminders(trip: Trip) {
+        val tripDay = LocalDate.parse(trip.date)
+        val today = LocalDate.now()
+        if (!tripDay.isAfter(today)) {
+            // A trip of today has no "day before" anymore.
+            workManager.cancelUniqueWork(dayBeforeWorkName(trip.id))
+            return
+        }
+        val request = OneTimeWorkRequestBuilder<TripReminderWorker>()
+            .setInitialDelay(delayUntil(tripDay.minusDays(1), DAY_BEFORE_TIME))
+            .setInputData(workDataOf(KEY_TRIP_ID to trip.id))
+            .build()
+        workManager.enqueueUniqueWork(dayBeforeWorkName(trip.id), ExistingWorkPolicy.REPLACE, request)
+    }
+
+    // Called when a trip is deleted or marked done: its reminders are not needed anymore.
+    fun cancelTripReminders(tripId: Int) {
+        workManager.cancelUniqueWork(dayBeforeWorkName(tripId))
+    }
+}
