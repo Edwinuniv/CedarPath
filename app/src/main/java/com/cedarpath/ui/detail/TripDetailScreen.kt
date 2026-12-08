@@ -54,6 +54,7 @@ fun TripDetailScreen(
     onRetryWeather: () -> Unit,
     onEditTrip: () -> Unit,
     onDeleteTrip: () -> Unit,
+    onShareTrip: () -> Unit,
     onSaveJournal: (notes: String, rating: Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -86,6 +87,7 @@ fun TripDetailScreen(
                         if (!trip.isCompleted) {
                             OutlinedButton(onClick = onEditTrip) { Text("Edit") }
                         }
+                        OutlinedButton(onClick = onShareTrip) { Text("Share") }
                         DeleteTripButton(tripName = trip.routeName, onConfirm = onDeleteTrip)
                     }
                     // The journal is written after the hike, so it is shown on completed trips only.
@@ -197,6 +199,7 @@ fun TripDetailScreenPreview() {
             onRetryWeather = { },
             onEditTrip = { },
             onDeleteTrip = { },
+            onShareTrip = { },
             onSaveJournal = { _, _ -> }
         )
     }
