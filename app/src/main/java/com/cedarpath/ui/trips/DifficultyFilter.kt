@@ -1,7 +1,9 @@
 package com.cedarpath.ui.trips
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -21,14 +23,24 @@ fun filterByDifficulty(trips: List<Trip>, filter: String): List<Trip> =
 
 // A row of buttons above a list: All, Easy, Medium, Hard.
 // The chosen one is a filled button, the others are outlined.
+// weight(1f) and a small padding: the four buttons share the width, even on a small phone.
 @Composable
 fun DifficultyFilter(selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    val smallPadding = PaddingValues(horizontal = 4.dp)
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for (filter in difficultyFilters) {
             if (filter == selected) {
-                Button(onClick = { onSelect(filter) }) { Text(filter) }
+                Button(
+                    onClick = { onSelect(filter) },
+                    contentPadding = smallPadding,
+                    modifier = Modifier.weight(1f)
+                ) { Text(filter) }
             } else {
-                OutlinedButton(onClick = { onSelect(filter) }) { Text(filter) }
+                OutlinedButton(
+                    onClick = { onSelect(filter) },
+                    contentPadding = smallPadding,
+                    modifier = Modifier.weight(1f)
+                ) { Text(filter) }
             }
         }
     }
