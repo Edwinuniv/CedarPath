@@ -9,8 +9,13 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -43,6 +48,8 @@ fun TripDetailScreen(
     weatherState: WeatherUiState,
     onToggleItem: (ChecklistItem) -> Unit,
     onAddItem: (String) -> Unit,
+    onRenameItem: (ChecklistItem, String) -> Unit,
+    onDeleteItem: (ChecklistItem) -> Unit,
     onRetryWeather: () -> Unit,
     onEditTrip: () -> Unit,
     onDeleteTrip: () -> Unit,
@@ -93,7 +100,12 @@ fun TripDetailScreen(
                 item { Text("No items yet.") }
             }
             items(items, key = { it.id }) { item ->
-                ChecklistRow(item = item, onToggle = { onToggleItem(item) })
+                ChecklistRow(
+                    item = item,
+                    onToggle = { onToggleItem(item) },
+                    onRename = { label -> onRenameItem(item, label) },
+                    onDelete = { onDeleteItem(item) }
+                )
             }
         }
 
@@ -122,12 +134,37 @@ fun TripDetailScreen(
     }
 }
 
-// One checklist line: a checkbox and its label.
+// One checklist line: a checkbox, its label, and buttons to edit or delete it.
 @Composable
-fun ChecklistRow(item: ChecklistItem, onToggle: () -> Unit) {
+fun ChecklistRow(
+    item: ChecklistItem,
+    onToggle: () -> Unit,
+    onRename: (String) -> Unit,
+    onDelete: () -> Unit
+) {
+    var showEditDialog by rememberSaveable { mutableStateOf(false) }
+
     Row(verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = item.isChecked, onCheckedChange = { onToggle() })
-        Text(item.label)
+        // weight(1f): the label takes the free space, so the buttons stay on the right.
+        Text(item.label, modifier = Modifier.weight(1f))
+        IconButton(onClick = { showEditDialog = true }) {
+            Icon(Icons.Filled.Edit, contentDescription = "Edit ${item.label}")
+        }
+        IconButton(onClick = onDelete) {
+            Icon(Icons.Filled.Delete, contentDescription = "Delete ${item.label}")
+        }
+    }
+
+    if (showEditDialog) {
+        EditItemDialog(
+            currentLabel = item.label,
+            onSave = { label ->
+                onRename(label)
+                showEditDialog = false
+            },
+            onDismiss = { showEditDialog = false }
+        )
     }
 }
 
@@ -144,6 +181,8 @@ fun TripDetailScreenPreview() {
             weatherState = WeatherUiState.TooFarAhead("2026-11-01"),
             onToggleItem = { },
             onAddItem = { },
+            onRenameItem = { _, _ -> },
+            onDeleteItem = { },
             onRetryWeather = { },
             onEditTrip = { },
             onDeleteTrip = { },
