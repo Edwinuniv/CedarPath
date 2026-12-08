@@ -2,9 +2,11 @@ package com.cedarpath.notifications
 
 import android.content.Context
 import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.cedarpath.data.Trip
@@ -12,6 +14,7 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.util.concurrent.TimeUnit
 
 // The day-before reminder is sent at 18:00, in time to pack the bag in the evening.
 private val DAY_BEFORE_TIME: LocalTime = LocalTime.of(18, 0)
@@ -94,6 +97,13 @@ class ReminderScheduler(context: Context) {
             .setInputData(workDataOf(KEY_TRIP_ID to trip.id))
             .build()
         workManager.enqueueUniqueWork(journalWorkName(trip.id), ExistingWorkPolicy.REPLACE, request)
+    }
+
+    // Called at every start of the app. KEEP: if the weekly job is already planned,
+    // it is kept as it is, so it does not start over at each launch.
+    fun scheduleWeeklySuggestion() {
+        val request = PeriodicWorkRequestBuilder<NewHikeSuggestionWorker>(7, TimeUnit.DAYS).build()
+        workManager.enqueueUniquePeriodicWork("new-hike-suggestion", ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
     // Called when a trip is deleted or marked done: its reminders are not needed anymore.

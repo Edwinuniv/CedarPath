@@ -26,6 +26,9 @@ const val NOTIFICATION_WEATHER = 3
 
 fun tripNotificationId(tripId: Int, type: Int): Int = tripId * 10 + type
 
+// The weekly suggestion is not about one trip. 0 is never used by a trip notification (ids start at 1).
+const val NOTIFICATION_ID_NEW_HIKE = 0
+
 // The name of the extra that carries the trip id from a notification to MainActivity.
 const val EXTRA_TRIP_ID = "tripId"
 
