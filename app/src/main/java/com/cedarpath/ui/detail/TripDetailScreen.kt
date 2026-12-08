@@ -94,6 +94,9 @@ fun TripDetailScreen(
                     TripTrailCard(trip = trip)
                     TripWeatherCard(state = weatherState, onRetry = onRetryWeather)
                     Text("Checklist", style = MaterialTheme.typography.titleMedium)
+                    if (items.isNotEmpty()) {
+                        PackingProgress(packed = items.count { it.isChecked }, total = items.size)
+                    }
                 }
             }
             if (items.isEmpty()) {
