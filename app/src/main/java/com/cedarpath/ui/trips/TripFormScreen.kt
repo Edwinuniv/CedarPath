@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cedarpath.ui.map.TrailMap
 import com.cedarpath.ui.theme.CedarPathTheme
 
 // The form to create a trip. It keeps the typed text and reports Save.
@@ -37,6 +39,7 @@ fun TripFormScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text("New trip", style = MaterialTheme.typography.headlineSmall)
+        TrailMap(modifier = Modifier.fillMaxWidth().height(250.dp))
         OutlinedTextField(
             value = routeName,
             onValueChange = { routeName = it },
