@@ -14,6 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,14 +40,23 @@ fun TripListScreen(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        // The chosen difficulty. rememberSaveable: it stays after a rotation.
+        var filter by rememberSaveable { mutableStateOf("All") }
+        val shownTrips = filterByDifficulty(trips, filter)
+
         Button(onClick = onAddTrip) {
             Text("Add trip")
         }
         if (trips.isEmpty()) {
             Text("No upcoming trips yet.")
+        } else {
+            DifficultyFilter(selected = filter, onSelect = { filter = it })
+            if (shownTrips.isEmpty()) {
+                Text("No upcoming $filter trip.")
+            }
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(trips, key = { it.id }) { trip ->
+            items(shownTrips, key = { it.id }) { trip ->
                 TripRow(
                     trip = trip,
                     onOpen = { onOpenTrip(trip.id) },
