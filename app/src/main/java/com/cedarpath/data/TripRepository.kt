@@ -13,6 +13,8 @@ class TripRepository(private val dao: TripDao) {
 
     suspend fun addTrip(trip: Trip) = dao.insert(trip)
 
+    suspend fun updateTrip(trip: Trip) = dao.update(trip)
+
     // The checklist items first, then the trip itself.
     suspend fun deleteTrip(trip: Trip) {
         dao.deleteChecklistOfTrip(trip.id)
