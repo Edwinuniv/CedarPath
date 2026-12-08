@@ -17,7 +17,8 @@ sealed interface TrailPathUiState {
     data object ChoosingPoints : TrailPathUiState // waiting for the user to choose the start and end
     data object Loading : TrailPathUiState
     data class Content(val path: TrailPath) : TrailPathUiState
-    data class Error(val message: String) : TrailPathUiState
+    // canRetry is false when trying again with the same points would give the same result.
+    data class Error(val message: String, val canRetry: Boolean = true) : TrailPathUiState
 }
 
 // Keeps the start and end the user chose on the map and loads the walking path between them.
@@ -73,7 +74,16 @@ class TripFormViewModel(
         viewModelScope.launch {
             _uiState.value = try {
                 val path = trailRepository.getTrailPath(points[0].lat, points[0].lon, points[1].lat, points[1].lon)
-                TrailPathUiState.Content(path)
+                // The server moves each tap to the nearest road. When both taps go to the same place
+                // (for example two taps in the sea) the path is empty: 0 km, nothing to walk.
+                if (path.distanceKm < MIN_TRAIL_KM) {
+                    TrailPathUiState.Error(
+                        "The start and the end are at the same place. Tap a new start further away.",
+                        canRetry = false
+                    )
+                } else {
+                    TrailPathUiState.Content(path)
+                }
             } catch (e: IOException) {
                 TrailPathUiState.Error("No internet connection. Check it and try again.")
             } catch (e: HttpException) {
@@ -84,3 +94,6 @@ class TripFormViewModel(
         }
     }
 }
+
+// A trail shorter than this (100 m) is not a real hike.
+private const val MIN_TRAIL_KM = 0.1

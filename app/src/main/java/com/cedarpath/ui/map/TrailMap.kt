@@ -93,6 +93,8 @@ fun TrailMap(
                 line.setPoints(path.map { GeoPoint(it.lat, it.lon) })
                 line.outlinePaint.color = Color.rgb(46, 94, 62) // forest green
                 line.outlinePaint.strokeWidth = 10f
+                // No info bubble here either: tapping the line would open an empty grey box.
+                line.infoWindow = null
                 mapView.overlays.add(line)
             }
 
@@ -101,6 +103,8 @@ fun TrailMap(
                 marker.id = CHOSEN_POINT_ID
                 marker.position = GeoPoint(point.lat, point.lon)
                 marker.title = if (index == 0) "Start" else "End"
+                // No info bubble: tapping the marker would open an empty grey box.
+                marker.infoWindow = null
                 mapView.overlays.add(marker)
             }
 

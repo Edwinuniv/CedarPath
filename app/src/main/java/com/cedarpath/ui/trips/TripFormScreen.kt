@@ -216,7 +216,9 @@ fun TrailPathStatus(state: TrailPathUiState, chosenCount: Int, onRetry: () -> Un
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.weight(1f)
             )
-            Button(onClick = onRetry) { Text("Retry") }
+            if (state.canRetry) {
+                Button(onClick = onRetry) { Text("Retry") }
+            }
         }
     }
 }
