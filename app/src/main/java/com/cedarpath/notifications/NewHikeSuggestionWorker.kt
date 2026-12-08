@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.cedarpath.data.AppDatabase
+import com.cedarpath.data.SettingsRepository
+import com.cedarpath.data.dataStore
 import com.cedarpath.data.TripRepository
 import com.cedarpath.data.suggestedTrails
 import kotlinx.coroutines.flow.first
@@ -16,6 +18,10 @@ class NewHikeSuggestionWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
+        // The hiker turned this reminder off in the Settings screen.
+        val settings = SettingsRepository(applicationContext.dataStore).reminderSettings.first()
+        if (!settings.newHike) return Result.success()
+
         val db = AppDatabase.getDatabase(applicationContext)
         val upcomingTrips = TripRepository(db.tripDao()).upcomingTrips.first()
         // A hike is already planned: no need to suggest one.

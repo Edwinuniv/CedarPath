@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.cedarpath.data.ChecklistRepository
+import com.cedarpath.data.SettingsRepository
 import com.cedarpath.data.TrailRepository
 import com.cedarpath.data.TripRepository
 import com.cedarpath.data.WeatherRepository
@@ -21,6 +22,8 @@ import com.cedarpath.notifications.NotificationPermissionCard
 import com.cedarpath.ui.detail.TripDetailScreen
 import com.cedarpath.ui.detail.TripDetailViewModel
 import com.cedarpath.ui.detail.shareTrip
+import com.cedarpath.ui.settings.SettingsScreen
+import com.cedarpath.ui.settings.SettingsViewModel
 import com.cedarpath.ui.trips.CompletedTripsScreen
 import com.cedarpath.ui.trips.TripFormScreen
 import com.cedarpath.ui.trips.TripFormViewModel
@@ -38,6 +41,7 @@ fun AppNavHost(
     checklistRepository: ChecklistRepository,
     trailRepository: TrailRepository,
     weatherRepository: WeatherRepository,
+    settingsRepository: SettingsRepository,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -62,6 +66,18 @@ fun AppNavHost(
             CompletedTripsScreen(
                 trips = trips,
                 onOpenTrip = { tripId -> navController.navigate("trip/$tripId") }
+            )
+        }
+        // The reminder switches, opened from the settings button of the top bar.
+        composable("settings") {
+            val settingsViewModel = viewModel { SettingsViewModel(settingsRepository) }
+            val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+            SettingsScreen(
+                settings = settings,
+                onDayBeforeChange = { settingsViewModel.setDayBefore(it) },
+                onWeatherChange = { settingsViewModel.setWeather(it) },
+                onJournalChange = { settingsViewModel.setJournal(it) },
+                onNewHikeChange = { settingsViewModel.setNewHike(it) }
             )
         }
         composable("trip-form") {

@@ -18,9 +18,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.cedarpath.data.AppDatabase
 import com.cedarpath.data.ChecklistRepository
+import com.cedarpath.data.SettingsRepository
 import com.cedarpath.data.TrailRepository
 import com.cedarpath.data.TripRepository
 import com.cedarpath.data.WeatherRepository
+import com.cedarpath.data.dataStore
 import com.cedarpath.data.remote.RoutingNetwork
 import com.cedarpath.data.remote.WeatherNetwork
 import com.cedarpath.notifications.EXTRA_TRIP_ID
@@ -46,6 +48,7 @@ class MainActivity : ComponentActivity() {
         val checklistRepository = ChecklistRepository(db.checklistItemDao())
         val trailRepository = TrailRepository(RoutingNetwork.api)
         val weatherRepository = WeatherRepository(WeatherNetwork.api)
+        val settingsRepository = SettingsRepository(applicationContext.dataStore)
         val reminderScheduler = ReminderScheduler(applicationContext)
         reminderScheduler.scheduleWeeklySuggestion()
         val viewModel = TripListViewModel(tripRepository, checklistRepository, reminderScheduler)
@@ -61,7 +64,8 @@ class MainActivity : ComponentActivity() {
                     tripRepository = tripRepository,
                     checklistRepository = checklistRepository,
                     trailRepository = trailRepository,
-                    weatherRepository = weatherRepository
+                    weatherRepository = weatherRepository,
+                    settingsRepository = settingsRepository
                 )
             }
         }
@@ -77,6 +81,7 @@ fun CedarPathApp(
     checklistRepository: ChecklistRepository,
     trailRepository: TrailRepository,
     weatherRepository: WeatherRepository,
+    settingsRepository: SettingsRepository,
     openTripId: Int? = null
 ) {
     val navController = rememberNavController()
@@ -99,7 +104,8 @@ fun CedarPathApp(
         topBar = {
             AppTopBar(
                 currentRoute = currentRoute,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onOpenSettings = { navController.navigate("settings") }
             )
         },
         bottomBar = {
@@ -126,6 +132,7 @@ fun CedarPathApp(
             checklistRepository = checklistRepository,
             trailRepository = trailRepository,
             weatherRepository = weatherRepository,
+            settingsRepository = settingsRepository,
             modifier = Modifier.padding(innerPadding)
         )
     }

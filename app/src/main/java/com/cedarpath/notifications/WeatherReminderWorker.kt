@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.cedarpath.data.AppDatabase
+import com.cedarpath.data.SettingsRepository
+import com.cedarpath.data.dataStore
 import com.cedarpath.data.TripRepository
 import com.cedarpath.data.WeatherRepository
 import com.cedarpath.data.remote.WeatherNetwork
@@ -21,6 +23,10 @@ class WeatherReminderWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
+        // The hiker turned this reminder off in the Settings screen.
+        val settings = SettingsRepository(applicationContext.dataStore).reminderSettings.first()
+        if (!settings.weather) return Result.success()
+
         val tripId = inputData.getInt(KEY_TRIP_ID, -1)
         val db = AppDatabase.getDatabase(applicationContext)
         val trip = TripRepository(db.tripDao()).tripById(tripId).first()
