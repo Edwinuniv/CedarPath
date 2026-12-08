@@ -1,7 +1,9 @@
 package com.cedarpath.notifications
 
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
@@ -13,6 +15,9 @@ import java.time.LocalTime
 
 // The day-before reminder is sent at 18:00, in time to pack the bag in the evening.
 private val DAY_BEFORE_TIME: LocalTime = LocalTime.of(18, 0)
+
+// The weather is sent at 19:00 the day before, so the hiker knows which clothes to pack.
+private val WEATHER_TIME: LocalTime = LocalTime.of(19, 0)
 
 // The journal reminder is sent at 20:00 on the trip day, once the hike is over.
 private val JOURNAL_TIME: LocalTime = LocalTime.of(20, 0)
@@ -33,12 +38,33 @@ class ReminderScheduler(context: Context) {
     // One unique work name per trip and per reminder, so a trip never has two of the same reminder.
     private fun dayBeforeWorkName(tripId: Int) = "trip-reminder-$tripId"
     private fun journalWorkName(tripId: Int) = "journal-reminder-$tripId"
+    private fun weatherWorkName(tripId: Int) = "weather-reminder-$tripId"
 
     // Called when a trip is saved or edited. REPLACE: after an edit of the date,
     // the old reminder is cancelled and a new one is planned for the new date.
     fun scheduleTripReminders(trip: Trip) {
         scheduleDayBefore(trip)
+        scheduleWeather(trip)
         scheduleJournal(trip)
+    }
+
+    // The evening before: the forecast of the trip day. It needs internet,
+    // so WorkManager waits for a connection before running it.
+    private fun scheduleWeather(trip: Trip) {
+        val tripDay = LocalDate.parse(trip.date)
+        if (!tripDay.isAfter(LocalDate.now())) {
+            workManager.cancelUniqueWork(weatherWorkName(trip.id))
+            return
+        }
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+        val request = OneTimeWorkRequestBuilder<WeatherReminderWorker>()
+            .setConstraints(constraints)
+            .setInitialDelay(delayUntil(tripDay.minusDays(1), WEATHER_TIME))
+            .setInputData(workDataOf(KEY_TRIP_ID to trip.id))
+            .build()
+        workManager.enqueueUniqueWork(weatherWorkName(trip.id), ExistingWorkPolicy.REPLACE, request)
     }
 
     private fun scheduleDayBefore(trip: Trip) {
@@ -74,5 +100,6 @@ class ReminderScheduler(context: Context) {
     fun cancelTripReminders(tripId: Int) {
         workManager.cancelUniqueWork(dayBeforeWorkName(tripId))
         workManager.cancelUniqueWork(journalWorkName(tripId))
+        workManager.cancelUniqueWork(weatherWorkName(tripId))
     }
 }
