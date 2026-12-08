@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -18,6 +19,7 @@ import com.cedarpath.data.WeatherRepository
 import com.cedarpath.data.savedTrail
 import com.cedarpath.ui.detail.TripDetailScreen
 import com.cedarpath.ui.detail.TripDetailViewModel
+import com.cedarpath.ui.detail.shareTrip
 import com.cedarpath.ui.trips.CompletedTripsScreen
 import com.cedarpath.ui.trips.TripFormScreen
 import com.cedarpath.ui.trips.TripFormViewModel
@@ -104,6 +106,8 @@ fun AppNavHost(
             }
             val weatherState = weatherViewModel?.uiState?.collectAsStateWithLifecycle()?.value
                 ?: WeatherUiState.Loading
+            // The context is needed to start the share sheet (another app's screen).
+            val context = LocalContext.current
             TripDetailScreen(
                 trip = trip,
                 items = items,
@@ -117,6 +121,7 @@ fun AppNavHost(
                 onSaveJournal = { notes, rating ->
                     trip?.let { viewModel.saveJournal(it, notes, rating) }
                 },
+                onShareTrip = { trip?.let { shareTrip(context, it) } },
                 onDeleteTrip = {
                     // trip is not null here: the Delete button is only shown with a trip.
                     trip?.let { viewModel.deleteTrip(it) }
