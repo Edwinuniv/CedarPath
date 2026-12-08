@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -20,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cedarpath.data.SuggestedTrail
+import com.cedarpath.data.suggestedTrails
 import com.cedarpath.ui.map.TrailMap
 import com.cedarpath.ui.theme.CedarPathTheme
 
@@ -33,13 +37,39 @@ fun TripFormScreen(
     var date by rememberSaveable { mutableStateOf("") }
     var difficulty by rememberSaveable { mutableStateOf("Easy") }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    // Position of the chosen suggested trail in the list, -1 when none is chosen.
+    var selectedIndex by rememberSaveable { mutableStateOf(-1) }
+    val selectedTrail = suggestedTrails.getOrNull(selectedIndex)
+
+    // Choosing a suggested trail fills the route name and the difficulty.
+    val chooseTrail = { trail: SuggestedTrail ->
+        selectedIndex = suggestedTrails.indexOf(trail)
+        routeName = trail.name
+        difficulty = trail.difficulty
+    }
 
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text("New trip", style = MaterialTheme.typography.headlineSmall)
-        TrailMap(modifier = Modifier.fillMaxWidth().height(250.dp))
+        TrailMap(
+            trails = suggestedTrails,
+            selectedTrail = selectedTrail,
+            onTrailClick = chooseTrail,
+            modifier = Modifier.fillMaxWidth().height(250.dp)
+        )
+        Text("Suggested trails", style = MaterialTheme.typography.titleSmall)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(suggestedTrails) { trail ->
+                // The chosen trail is a filled button, the others are outlined.
+                if (trail == selectedTrail) {
+                    Button(onClick = { chooseTrail(trail) }) { Text(trail.name) }
+                } else {
+                    OutlinedButton(onClick = { chooseTrail(trail) }) { Text(trail.name) }
+                }
+            }
+        }
         OutlinedTextField(
             value = routeName,
             onValueChange = { routeName = it },
