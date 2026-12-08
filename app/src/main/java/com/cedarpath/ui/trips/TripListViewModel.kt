@@ -2,6 +2,7 @@ package com.cedarpath.ui.trips
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cedarpath.data.ChecklistRepository
 import com.cedarpath.data.TrailPath
 import com.cedarpath.data.Trip
 import com.cedarpath.data.TripRepository
@@ -11,7 +12,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 // Holds the trip list for the screens and saves new trips.
-class TripListViewModel(private val repository: TripRepository) : ViewModel() {
+class TripListViewModel(
+    private val repository: TripRepository,
+    private val checklistRepository: ChecklistRepository
+) : ViewModel() {
 
     // Upcoming trips as state the screen can collect. Starts as an empty list.
     val upcomingTrips = repository.upcomingTrips.stateIn(
@@ -76,9 +80,10 @@ class TripListViewModel(private val repository: TripRepository) : ViewModel() {
     }
 
     // Called by the trip form when the user taps Save. The trail comes from the map.
+    // The new trip starts with the essential items already in its checklist.
     fun addTrip(routeName: String, date: String, startTime: String, difficulty: String, trail: TrailPath) {
         viewModelScope.launch {
-            repository.addTrip(
+            val tripId = repository.addTrip(
                 Trip(
                     routeName = routeName,
                     date = date,
@@ -89,6 +94,7 @@ class TripListViewModel(private val repository: TripRepository) : ViewModel() {
                     path = pathToText(trail.points)
                 )
             )
+            checklistRepository.addEssentialItems(tripId)
         }
     }
 }
