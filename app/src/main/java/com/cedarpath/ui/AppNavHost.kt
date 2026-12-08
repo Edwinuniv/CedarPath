@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -58,8 +59,9 @@ fun AppNavHost(
             )
         }
         composable("trip-form") {
-            // A new form ViewModel each time the form opens, so it starts with an empty map.
-            val formViewModel = remember { TripFormViewModel(trailRepository) }
+            // viewModel { }: the form ViewModel is kept by this screen's back stack entry, so it
+            // survives a rotation (remember would lose the trail). Opening the form again makes a new one.
+            val formViewModel = viewModel { TripFormViewModel(trailRepository) }
             val trailState by formViewModel.uiState.collectAsStateWithLifecycle()
             val chosenPoints by formViewModel.chosenPoints.collectAsStateWithLifecycle()
             TripFormScreen(
@@ -129,7 +131,8 @@ fun AppNavHost(
             // The form is shown only once the trip is loaded, so it starts with the trip's values.
             val tripToEdit = trip
             if (tripToEdit != null) {
-                val formViewModel = remember(tripId) {
+                // Same as the new trip form: kept through a rotation.
+                val formViewModel = viewModel {
                     TripFormViewModel(trailRepository, savedTrail = tripToEdit.savedTrail())
                 }
                 val trailState by formViewModel.uiState.collectAsStateWithLifecycle()
