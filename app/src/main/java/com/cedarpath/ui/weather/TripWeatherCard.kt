@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cedarpath.data.DayForecast
@@ -51,6 +52,12 @@ private fun TripWeatherContent(state: WeatherUiState, onRetry: () -> Unit) {
                 Text(
                     "${f.minTemperature.rounded()}° to ${f.maxTemperature.rounded()}°C" +
                         " - rain ${f.rainChance ?: "?"}% - wind ${f.maxWindKmh.rounded()} km/h"
+                )
+                // A tip that fits this weather, for example "A cool day: bring a jacket."
+                Text(
+                    weatherAdvice(f),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
                 )
             }
             is WeatherUiState.TooFarAhead -> Text(
