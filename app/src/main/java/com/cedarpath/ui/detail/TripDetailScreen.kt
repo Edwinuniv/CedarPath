@@ -90,12 +90,16 @@ fun TripDetailScreen(
                         OutlinedButton(onClick = onShareTrip) { Text("Share") }
                         DeleteTripButton(tripName = trip.routeName, onConfirm = onDeleteTrip)
                     }
+                    // The weather comes first, so it is seen without scrolling.
+                    // A completed trip has no forecast anymore, so the card is not shown there.
+                    if (!trip.isCompleted) {
+                        TripWeatherCard(state = weatherState, onRetry = onRetryWeather)
+                    }
                     // The journal is written after the hike, so it is shown on completed trips only.
                     if (trip.isCompleted) {
                         TripJournalCard(trip = trip, onSave = onSaveJournal)
                     }
                     TripTrailCard(trip = trip)
-                    TripWeatherCard(state = weatherState, onRetry = onRetryWeather)
                     Text("Checklist", style = MaterialTheme.typography.titleMedium)
                     if (items.isNotEmpty()) {
                         PackingProgress(packed = items.count { it.isChecked }, total = items.size)
