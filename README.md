@@ -24,7 +24,9 @@ Team: Edwin Mouawad and Joe Boukaram.
 - **Trail on the map:** choose one of six suggested Lebanese trails (for example Ehden to Horsh Ehden Reserve),
   or tap a start and an end on the map to draw your own trail.
   The app finds the real walking path, its distance and the walking time at a hiking pace of 4 km/h.
-- **Weather of the trip day:** the forecast at the start of the trail (sky, temperatures, chance of rain, wind).
+- **Weather of the trip day:** the forecast at the start of the trail (sky, temperatures, chance of rain, wind),
+  on its own card at the top of the trip, with a tip that fits it (for example "Snow on the trail: wear waterproof boots
+  and warm clothes." or "A cool day: bring a jacket.").
 - **Edit and delete** an upcoming trip. A completed trip can no longer be edited.
 - **Upcoming and Completed lists**, switched with the bottom bar. Trips are sorted by date and start time.
 - **Trail journal:** mark a trip as done, give it 1 to 5 stars and write notes about the hike.
@@ -83,7 +85,7 @@ Team: Edwin Mouawad and Joe Boukaram.
 | `ui/trips` | Trip form, Upcoming and Completed lists, journal, filter and stats |
 | `ui/detail` | Trip detail screen and checklist |
 | `ui/map` | Map with the trail |
-| `ui/weather` | Weather card and its ViewModel |
+| `ui/weather` | Weather card, its ViewModel and the weather tips |
 | `ui/settings` | Reminder settings screen |
 | `ui/theme` | Colors, theme and typography |
 
@@ -115,7 +117,7 @@ If an older test version of the app was installed and it crashes on start, unins
 1. Tap **Add trip** and choose a suggested trail, for example **Ehden to Horsh Ehden Reserve**.
    The trail, its distance and the walking time appear on the map.
 2. Choose a date and a start time, then tap **Save trip**.
-3. Tap **Open** on the trip: you see the trail, the weather of the trip day and the checklist.
+3. Tap **Open** on the trip: you see the weather of the trip day with a tip, the trail and the checklist.
    Tick some items and add a suggested one.
 4. Go back and tap **Done** on the trip. Open the **Completed** tab, open the trip,
    give it stars and write how the hike was.
