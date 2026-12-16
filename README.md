@@ -7,6 +7,26 @@ get reminders before and after the hike, and keep a journal of the trails they w
 Android Development final project, topic 8: "Hiking Trip Planner and Trail Journal".
 Team: Edwin Mouawad and Joe Boukaram.
 
+**Download:** the installable APK is on the [Releases page](https://github.com/Edwinuniv/CedarPath/releases/latest)
+(Android 8.0 or newer). See [How to run the app](#how-to-run-the-app) to build it yourself.
+
+## Intended users
+
+- **Hikers in Lebanon**, beginners or experienced, who go on day hikes in the mountains (Ehden, Bsharri, the Chouf...).
+- People who want **one place** to plan a hike, check the weather of that day, pack the right things and get reminded,
+  instead of a notes app, a weather app and a map app.
+- Hikers who like to **remember their hikes**: rate them, write what they saw and find them again later.
+
+## Team and contributions
+
+| Member | Main contributions |
+|---|---|
+| **Edwin Mouawad** | Trip database (Room entity, DAO, repository), trip form with date and start time, trail on the map (suggested trails, drawn trails, walking path and time from the routing API), weather of the trip day (Open-Meteo API) with tips, Upcoming and Completed lists, edit and delete, trail journal (stars and notes), search, navigation, top and bottom bars, theme and app icon, README |
+| **Joe Boukaram** | Trip detail screen and packing checklist (add, tick, rename, delete), essential items for every new trip, packing progress, suggested items from the difficulty and the weather, difficulty filter, hiking stats, sharing a trip plan, the four reminder notifications with WorkManager, the notification permission and the reminder settings (DataStore) |
+
+Both members reviewed each other's pull requests. The work was done in many small branches and pull requests
+(see the commit history and the closed pull requests).
+
 | Upcoming trips | New trip | Trip detail | Checklist |
 |---|---|---|---|
 | <img src="docs/screenshots/01-upcoming-trips.png" width="200"> | <img src="docs/screenshots/02-new-trip.png" width="200"> | <img src="docs/screenshots/03-trip-detail.png" width="200"> | <img src="docs/screenshots/04-checklist.png" width="200"> |
@@ -122,6 +142,29 @@ If an older test version of the app was installed and it crashes on start, unins
 4. Go back and tap **Done** on the trip. Open the **Completed** tab, open the trip,
    give it stars and write how the hike was.
 5. Open the settings (gear icon) to choose which reminders you get.
+
+## Known limitations
+
+- **Internet is needed** to load a new trail, the weather and the map pictures. A saved trail is drawn again from the
+  phone, but the map behind it still needs internet.
+- **The weather forecast only goes about 15 days ahead** (Open-Meteo). For a trip further away, the app says from which
+  date the forecast will be available. The weather is taken at the start of the trail only.
+- **The walking time is an estimate** at a hiking pace of 4 km/h. It does not count climbs and descents.
+- **Six suggested trails, all in Lebanon.** A trail drawn by the user follows the paths known by OpenStreetMap, which
+  may not include every mountain trail.
+- **Reminder times are approximate.** Android may delay background work (WorkManager) to save battery, so a reminder
+  can arrive a few minutes late.
+- **No account, sync or backup.** Trips are saved only on the phone. A new database version during development
+  resets the saved trips.
+- **English only**, and no live GPS tracking during the hike (outside the project brief).
+
+## Future improvements
+
+- An elevation profile of the trail and a walking time that counts the climbs.
+- Offline maps, so the trail can be seen in the mountains without internet.
+- More suggested trails, with a short description and photos of each trail.
+- The weather of several points along a long trail, not only its start.
+- Export or back up the trail journal, and an Arabic and French version of the app.
 
 ## How to extend the app
 
