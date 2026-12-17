@@ -8,6 +8,7 @@ import com.cedarpath.data.SettingsRepository
 import com.cedarpath.data.dataStore
 import com.cedarpath.data.ChecklistRepository
 import com.cedarpath.data.TripRepository
+import com.cedarpath.ui.trips.timeText
 import kotlinx.coroutines.flow.first
 
 // The key of the trip id in the work's input data.
@@ -15,7 +16,7 @@ const val KEY_TRIP_ID = "tripId"
 
 // Runs the day before a trip, even when the app is closed, and reminds the hiker
 // of the trip and of the items still to pack, for example:
-// "Tomorrow 07:30: Qadisha Valley" - "3 items still unpacked"
+// "Tomorrow 7:30 AM: Qadisha Valley" - "3 items still unpacked"
 class TripReminderWorker(
     appContext: Context,
     params: WorkerParameters
@@ -40,7 +41,7 @@ class TripReminderWorker(
             1 -> "1 item still unpacked"
             else -> "$unpacked items still unpacked"
         }
-        val time = if (trip.startTime.isBlank()) "" else " ${trip.startTime}"
+        val time = if (trip.startTime.isBlank()) "" else " ${timeText(trip.startTime)}"
 
         showNotification(
             context = applicationContext,

@@ -7,7 +7,7 @@ import com.cedarpath.ui.map.durationText
 import com.cedarpath.ui.trips.tripDateTime
 
 // The short text sent to friends, for example:
-// "Qadisha Valley - 2026-12-10 at 07:30 - Medium - 8.0 km, about 2 h 00 min"
+// "Qadisha Valley - 2026-12-10 at 7:30 AM - Medium - 8.0 km, about 2 h 00 min"
 fun shareText(trip: Trip): String {
     val text = "${trip.routeName} - ${tripDateTime(trip)} - ${trip.difficulty}"
     // Trips saved without a trail have no distance to share.

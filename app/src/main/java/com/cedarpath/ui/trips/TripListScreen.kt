@@ -71,10 +71,10 @@ fun TripListScreen(
     }
 }
 
-// The day and start time of a trip, for example "2026-12-10 at 07:30".
+// The day and start time of a trip, for example "2026-12-10 at 7:30 AM".
 // Trips saved before the start time existed only show their date.
 fun tripDateTime(trip: Trip): String =
-    if (trip.startTime.isBlank()) trip.date else "${trip.date} at ${trip.startTime}"
+    if (trip.startTime.isBlank()) trip.date else "${trip.date} at ${timeText(trip.startTime)}"
 
 // One trip in the list, on its own card: its name, date and difficulty, an Open button,
 // and a Done button when onComplete is given (completed trips do not need it).

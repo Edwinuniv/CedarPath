@@ -149,7 +149,7 @@ fun TripFormScreen(
             onClick = { showTimePicker = true },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (startTime.isBlank()) "Choose start time" else "Start time: $startTime")
+            Text(if (startTime.isBlank()) "Choose start time" else "Start time: ${timeText(startTime)}")
         }
         if (showTimePicker) {
             TripTimePickerDialog(

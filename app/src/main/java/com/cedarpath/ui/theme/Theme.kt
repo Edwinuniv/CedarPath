@@ -25,6 +25,9 @@ private val LightColorScheme = lightColorScheme(
     secondaryContainer = TrailBrownLight,
     onSecondaryContainer = TrailBrownDeep,
     tertiary = SkyBlue,
+    // The chosen AM / PM in the clock. Without it Material3 uses its default pink.
+    tertiaryContainer = ForestGreenLight,
+    onTertiaryContainer = ForestGreenDeep,
     background = Sand,
     surface = Sand,
     surfaceVariant = MossDark,
