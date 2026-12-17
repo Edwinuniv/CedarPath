@@ -40,7 +40,7 @@ Both members reviewed each other's pull requests. The work was done in many smal
 ### Plan a trip (Edwin)
 
 - **Trip form:** route name, date, start time and difficulty (Easy, Medium or Hard).
-  The date and the time are chosen with a calendar and a clock, and a trip cannot start in the past.
+  The date is chosen with a calendar and the time with a clock (AM or PM), and a trip cannot start in the past.
 - **Trail on the map:** choose one of six suggested Lebanese trails (for example Ehden to Horsh Ehden Reserve),
   or tap a start and an end on the map to draw your own trail.
   The app finds the real walking path, its distance and the walking time at a hiking pace of 4 km/h.
@@ -136,7 +136,7 @@ If an older test version of the app was installed and it crashes on start, unins
 
 1. Tap **Add trip** and choose a suggested trail, for example **Ehden to Horsh Ehden Reserve**.
    The trail, its distance and the walking time appear on the map.
-2. Choose a date and a start time, then tap **Save trip**.
+2. Choose a date and a start time (for example 7:00 AM), then tap **Save trip**.
 3. Tap **Open** on the trip: you see the weather of the trip day with a tip, the trail and the checklist.
    Tick some items and add a suggested one.
 4. Go back and tap **Done** on the trip. Open the **Completed** tab, open the trip,
